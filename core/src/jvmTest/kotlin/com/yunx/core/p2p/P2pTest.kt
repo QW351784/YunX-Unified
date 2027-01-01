@@ -11,12 +11,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.util.Base64
 
 class P2pTest {
+
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(60)
 
     @Test fun magnetParseAndKind() {
         val hex = "0123456789abcdef0123456789abcdef01234567"

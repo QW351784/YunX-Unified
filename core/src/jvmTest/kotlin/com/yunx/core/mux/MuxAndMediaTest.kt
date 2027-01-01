@@ -14,11 +14,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.io.File
 import java.nio.file.Files
 
 class MuxAndMediaTest {
+
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(60)
 
     @Test fun hlsParseMasterPicksHighestBandwidth() {
         val hls = HlsDownloader()

@@ -20,13 +20,22 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.io.File
 import java.nio.file.Files
 
 class DownloadManagerTest {
 
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(120)
+
     private fun dir(): File = Files.createTempDirectory("yunx-mgr").toFile()
+
+    companion object {
+        private val sharedClient: OkHttpClient by lazy { OkHttpClient() }
+    }
 
     private fun bytes(size: Int, seed: Int = 1): ByteArray = ByteArray(size) { ((it * (seed + 3) + it / 17) % 256).toByte() }
 
@@ -60,7 +69,7 @@ class DownloadManagerTest {
             settingsProvider = { settings },
             saveDirProvider = { saveDir.absolutePath },
             store = store,
-            chunkDownloader = ChunkDownloader({ OkHttpClient() }),
+            chunkDownloader = ChunkDownloader({ sharedClient }),
             hlsDownloader = HlsDownloader(),
             postProcessor = pp,
         )
@@ -87,6 +96,7 @@ class DownloadManagerTest {
         assertTrue(content.contentEquals(file.readBytes()))
         assertEquals(content.size.toLong(), done.totalSize)
         server.shutdown()
+        m.shutdown()
     }
 
     @Test fun removeWithPartialsCleansTask() = runBlocking {
@@ -102,6 +112,7 @@ class DownloadManagerTest {
         // 已完成文件默认保留，仅移除任务记录
         assertTrue(File(done.savePath).isFile)
         server.shutdown()
+        m.shutdown()
     }
 
     @Test fun dashMergeCallsPostProcessorAndProducesMergedFile() = runBlocking {
@@ -130,6 +141,7 @@ class DownloadManagerTest {
         assertTrue(out.isFile)
         assertEquals((video.size + audio.size).toLong(), out.length())
         server.shutdown()
+        m.shutdown()
     }
 
     @Test fun audioExtractAndMotionPipeline() = runBlocking {
@@ -151,6 +163,7 @@ class DownloadManagerTest {
         assertTrue(audioDone.savePath.endsWith(".m4a"))
         assertTrue(File(audioDone.savePath).isFile)
         server.shutdown()
+        m.shutdown()
     }
 
     @Test fun storePersistsAndRecoversRunningAsPaused() = runBlocking {

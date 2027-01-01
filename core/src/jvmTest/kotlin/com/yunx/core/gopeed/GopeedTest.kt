@@ -18,7 +18,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.io.File
 import java.nio.file.Files
 import java.security.MessageDigest
@@ -26,6 +28,13 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class GopeedTest {
+
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(120)
+
+    companion object {
+        private val sharedClient: OkHttpClient by lazy { OkHttpClient() }
+    }
 
     private fun server(): MockWebServer {
         val s = MockWebServer()
@@ -58,7 +67,7 @@ class GopeedTest {
     @Test fun restClientCrudAndPeers() {
         val s = server()
         val base = s.url("/").toString().trimEnd('/')
-        val client = GopeedRestClient({ base }, OkHttpClient())
+        val client = GopeedRestClient({ base }, sharedClient)
         val id = client.createTask(GopeedRestClient.CreateTaskRequest(
             url = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
             saveDir = "/tmp/dl", trackers = listOf("udp://tracker.example.org:1337/announce"), connections = 16, label = "9",
@@ -84,8 +93,7 @@ class GopeedTest {
 
         assertNotNull(client.peers("t1"))
         assertEquals(2, client.peers("t1").size)
-        s.takeRequest()
-        s.takeRequest()
+        repeat(2) { s.takeRequest(2, java.util.concurrent.TimeUnit.SECONDS) }
         client.pauseTask("t1")
         client.continueTask("t1")
         client.deleteTask("t1")

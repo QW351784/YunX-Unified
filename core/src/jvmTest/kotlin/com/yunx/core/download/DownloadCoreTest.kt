@@ -20,13 +20,22 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.security.MessageDigest
 
 class DownloadCoreTest {
+
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(120)
+
+    companion object {
+        private val sharedClient: OkHttpClient by lazy { OkHttpClient() }
+    }
 
     private fun tempDir(): File = Files.createTempDirectory("yunx-dl-test").toFile()
 
@@ -63,7 +72,7 @@ class DownloadCoreTest {
         val dir = tempDir()
         val target = File(dir, "target.bin")
         val cfg = DownloadRuntimeConfig(threads = 4, chunkSizeBytes = 256 * 1024, readBufferBytes = 32 * 1024, http2Enabled = false)
-        val outcome = ChunkDownloader({ OkHttpClient() }).download(
+        val outcome = ChunkDownloader({ sharedClient }).download(
             taskId = 1L, url = server.url("/file.bin").toString(), targetFile = target, config = cfg,
             expectedSha256 = sha256(content),
         )
@@ -77,12 +86,17 @@ class DownloadCoreTest {
         val content = payload(300 * 1024)
         val server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                MockResponse().setResponseCode(200).setBody(Buffer().write(content))
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                return if (request.method == "HEAD") {
+                    MockResponse().setResponseCode(200).addHeader("Content-Length", content.size.toString())
+                } else {
+                    MockResponse().setResponseCode(200).setBody(Buffer().write(content))
+                }
+            }
         }
         server.start()
         val target = File(tempDir(), "single.bin")
-        val outcome = ChunkDownloader({ OkHttpClient() }).download(
+        val outcome = ChunkDownloader({ sharedClient }).download(
             taskId = 2L, url = server.url("/plain").toString(), targetFile = target,
             config = DownloadRuntimeConfig(threads = 4, http2Enabled = false), knownRangeSupported = false,
         )
@@ -96,7 +110,7 @@ class DownloadCoreTest {
         val server = MockWebServer()
         server.dispatcher = rangeDispatcher(content)
         server.start()
-        val probe = ChunkDownloader({ OkHttpClient() }).probe(server.url("/a").toString())
+        val probe = ChunkDownloader({ sharedClient }).probe(server.url("/a").toString())
         assertEquals(content.size.toLong(), probe.totalSize)
         assertTrue(probe.rangeSupported)
         assertEquals("demo.bin", probe.suggestedName)
