@@ -10,7 +10,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Stop"
 # 脚本位于 packaging\windows\，仓库根在上两级
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-if (-not (Test-Path (Join-Path $root "gradlew.bat"))) { throw "repo root not found from $PSScriptRoot: $root" }
+if (-not (Test-Path (Join-Path $root "gradlew.bat"))) { throw "repo root not found from ${PSScriptRoot}: $root" }
 Set-Location $root
 Write-Host "Installer build working directory: $root" -ForegroundColor Cyan
 
