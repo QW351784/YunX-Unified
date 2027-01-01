@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX (云析) - Unified Android shell. Copyright (C) 2026 CYQawa and YunX contributors. SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- 基线占位 Manifest：权限、Service、深链接等由 AI-3 作为唯一 owner 合并，其它 AI 只提交 manifest 片段。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name="com.yunx.android.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
