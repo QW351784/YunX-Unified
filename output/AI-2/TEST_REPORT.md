@@ -82,3 +82,60 @@ java -cp build-test:build-smoke:<deps> org.junit.runner.JUnitCore \
 - [ ] GitHub：公开仓库树/README、Device Flow、PAT、私有只读、镜像 auto/fixed/custom
 - [ ] Gopeed：AI-4 REST 连宿主端口、导入前 stop、残留进程清理
 - [ ] 便携版（portable.marker，数据随目录）与安装版（AUMID/卸载）构建产出
+
+---
+
+## 6. 合并后统一构建验证（MainAgent，2026-12-31，GitHub Actions）
+
+仓库：<https://github.com/QW351784/YunX-Unified>（`main`），工作流 `.github/workflows/ci.yml`。
+环境（与口径一致）：JDK 17（Temurin）、Gradle 9.0.0 Wrapper、Kotlin 2.1.0、Android SDK platform 36 + build-tools 36、`YUNX_USE_MIRROR=false`。
+
+### 6.1 Linux：`:core:jvmTest` + `:windowsApp:test`
+
+命令：`./gradlew :core:jvmTest :windowsApp:test --console=plain`
+
+结果：**BUILD SUCCESSFUL，57 项单测全部通过（0 失败 0 错误）**
+
+| 测试类 | 项数 | 归属 |
+|---|---|---|
+| AuthBackupTest | 5 | AI-1 |
+| LinkAndParseTest | 8 | AI-1 |
+| AccountAndHistoryTest | 4 | AI-1 |
+| NamingServiceTest | 3 | AI-1 |
+| GitHubDeviceAuthTest | 4 | AI-2 |
+| GitHubLinkParserTest | 7 | AI-2 |
+| GitHubPrivateAccessTest | 2 | AI-2 |
+| GitHubTokenStoreTest | 4 | AI-2 |
+| ClipboardShareRecognitionTest | 8 | AI-2 |
+| BaiduCookieRulesTest | 4 | AI-2 |
+| MergeCookiesByNameTest | 4 | AI-2 |
+| PreviewHlsRequestPolicyTest | 2 | AI-2 |
+| GopeedProcessHostTest | 2 | AI-2 |
+
+> AI-2 范围 37 项（core/github 17 + desktop 20）全绿；本机与 CI 结果一致。
+
+### 6.2 Windows：`:windowsApp:test :windowsApp:jar :windowsApp:compileDarkMode :windowsApp:exportRuntimeLibs`
+
+结果：**BUILD SUCCESSFUL**，产出：
+- `windowsApp/build/libs/windowsApp.jar`
+- `windowsApp/build/native/darkmode.dll`（MSVC `cl` 实编，PE32+ x86-64 DLL，非占位）
+- `windowsApp/build/exportLibs/`（运行时依赖 jar）
+- 单测在 Windows 上同样全绿。
+
+### 6.3 Android：`:androidApp:assembleDebug`
+
+结果：**BUILD SUCCESSFUL**，产出 `androidApp/build/outputs/apk/debug/androidApp-debug.apk`（约 13.4 MB）。
+AI-2 对 `androidApp/` 零改动；APK 仅用于验证 KMP 共享核心（含 `core/github`、`core/api/Diagnostics.kt`）在 Android 侧可编译打包。
+
+### 6.4 Windows 打包（便携版 + 安装版）
+
+工作流 `windows-package` 作业执行：
+- `packaging\windows\portable-package.ps1`（picker csc、Gradle 导出、CEF 原生包重打、jlink/jpackage、自研启动器、portable.marker）
+- `packaging\windows\installer-package.ps1`（Inno Setup 6，中文向导，AUMID `YunX.Desktop`）
+
+产物：`release/YunX-Desktop/`（免安装目录）与 `release/YunX-Desktop-setup-2.0.0.exe`（单文件安装包），作为 `yunx-unified-windows-release` 工件上传。
+
+### 6.5 仍受运行环境限制的验证项（诚实清单）
+
+- Windows 真机交互冒烟（托盘菜单视觉/暗色、Toast 送达、IFileDialog 模态、JCEF 登录实际加载、ffplay 嵌入播放、DPAPI 实际加解密）需在 Windows 桌面会话中人工验收，CI 无交互桌面。
+- 旧三端数据迁移（`.yunx-desktop` / 注册表 prefs / `yunx.db`）与 AI-5 设置 schema 尚待 AI-5 合入后联调（接缝已预留，见 CHANGES.md §5）。
