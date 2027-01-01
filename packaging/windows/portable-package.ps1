@@ -12,7 +12,7 @@ Set-Location $root
 Write-Host "Portable package working directory: $root" -ForegroundColor Cyan
 
 # ---- 定位 JDK（缺失时自动下载，打包要求带 jpackage.exe）----
-. (Join-Path $root "jdk-setup.ps1")
+. (Join-Path $PSScriptRoot "jdk-setup.ps1")
 $JDK = Ensure-Jdk -RequireJPackage
 Write-Host "[OK] Using JDK: $JDK" -ForegroundColor Green
 

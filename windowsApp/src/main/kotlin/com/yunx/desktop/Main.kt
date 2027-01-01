@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -66,6 +67,7 @@ import com.yunx.desktop.features.desktop.components.DesktopMotionPolicy
 import com.yunx.desktop.features.desktop.components.FadeAlertDialog
 import com.yunx.desktop.features.desktop.components.GlobalSnackbarHost
 import com.yunx.desktop.features.desktop.components.OverlayDialogHost
+import com.yunx.desktop.features.desktop.components.PermanentVerticalScrollbar
 import com.yunx.desktop.features.desktop.components.SnackbarController
 import com.yunx.desktop.features.desktop.components.SnackbarKind
 import com.yunx.desktop.features.desktop.login.JcefLoginService
@@ -393,11 +395,13 @@ private fun DesktopHome(
         }
     }
 
+    val scrollState = rememberScrollState()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(start = 24.dp, top = 24.dp, bottom = 24.dp, end = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("云析 YunX-Desktop", style = MaterialTheme.typography.headlineMedium)
@@ -536,6 +540,13 @@ private fun DesktopHome(
                     )
                 }
             }
+            }
+
+            // 右侧常驻滚动条
+            PermanentVerticalScrollbar(
+                state = scrollState,
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+            )
         }
     }
 

@@ -20,7 +20,7 @@ if (-not $AppVersion) { throw "version.txt missing or empty (expect a version li
 # ---- [1/3] 生成免安装版（jpackage app-image + 自研启动器 + skiko 原生库）----
 Write-Host ""
 Write-Host "[1/3] Building portable distribution first..." -ForegroundColor Cyan
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "portable-package.ps1")
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "portable-package.ps1")
 if ($LASTEXITCODE -ne 0) { throw "portable package failed with exit $LASTEXITCODE" }
 
 # ---- [2/3] 定位 Inno Setup 6（缺失时自动下载静默安装）----
