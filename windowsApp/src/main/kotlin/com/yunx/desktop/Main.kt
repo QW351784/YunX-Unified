@@ -72,6 +72,7 @@ import com.yunx.desktop.features.desktop.components.SnackbarController
 import com.yunx.desktop.features.desktop.components.SnackbarKind
 import com.yunx.desktop.features.desktop.login.JcefLoginService
 import com.yunx.desktop.features.desktop.preview.PreviewService
+import com.yunx.desktop.features.download.DownloadScreen
 import com.yunx.desktop.features.github.GitHubSignInDialog
 import com.yunx.desktop.platform.DesktopPlatformBindings
 import com.yunx.desktop.platform.PlatformContext
@@ -368,6 +369,11 @@ private fun DesktopHome(
     onPickCustomPosition: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    var showDownload by remember { mutableStateOf(false) }
+    if (showDownload) {
+        DownloadScreen(onBack = { showDownload = false })
+        return
+    }
     var signedIn by remember { mutableStateOf(GitHubTokenStore.hasToken()) }
     var showGitHubDialog by remember { mutableStateOf(false) }
     var closeBehavior by remember { mutableStateOf(SettingsBridge.getString(KEY_CLOSE_BEHAVIOR) ?: CLOSE_ASK) }
@@ -411,6 +417,8 @@ private fun DesktopHome(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                Button(onClick = { showDownload = true }) { Text("下载中心") }
+                Spacer(Modifier.width(8.dp))
                 TextButton(onClick = onRequestClose) { Text("关闭窗口") }
             }
 

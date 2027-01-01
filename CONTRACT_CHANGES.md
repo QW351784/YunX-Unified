@@ -31,3 +31,11 @@ data class DirectDownloadLink(
 - **变更**：按《公共接口契约与工程结构》§1.3 已冻结的 v0.1 定义，落地 `core/src/commonMain/kotlin/com/yunx/core/api/Diagnostics.kt`（`enum class DiagModule` 六模块 + `interface DiagnosticLog { log(...); event(...) }`）。签名与契约文档逐字一致，**无签名变化**。
 - **原因**：AI-5 尚未合入，AI-2 的桌面日志门面（`PlatformLog` / `DesktopPlatformBindings`）引用了该契约类型；由 MainAgent 按冻结定义补齐，保证 `:windowsApp` 可编译。
 - **影响项**：AI-5 实现 `DiagnosticLog` 时直接实现该接口即可；其他项无需改动。
+
+## 2027-01-02 · AI-4 · 补全冻结契约文件 `core/api/DownloadRequest.kt`
+
+- **原签名**：无独立文件（冻结契约 §1.3 已定义 `DownloadRequest` / `DashTracks` / `VideoNamingContext`，基线工程尚未落地）。
+- **新签名**：新增 `DashTracks`、`VideoNamingContext`、`DownloadRequest`（字段与契约文档 §1.3 逐项一致：`links`、`platform`、`fileNameOverride`、`audioOnly`、`dashTracks`、`motionUrl`、`detailedNamingContext`、`saveDir`）；`DashTracks` 增加可选默认参数 `videoFileName` / `audioFileName` / `quality`。
+- **原因**：AI-4 下载管线（直链/DASH/Live Photo/仅音频）与 AI-1 解析层之间的唯一 DTO；基线缺该文件导致下载模块无法独立编译。
+- **兼容性**：全部新增字段带默认值，源兼容。
+- **影响项**：AI-1 组装 `DownloadRequest` 时可直接传 `quality` 等新可选字段；AI-5 无需处理；AI-3 无需处理。

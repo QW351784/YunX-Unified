@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AI-4 提交给 AI-3（Android Manifest 唯一 owner）合并的权限 / Service 片段。
+  适用场景：Android 端下载（内置 Range/HLS 引擎 + 后台保活前台服务）。
+  合入方式：把 <uses-permission> 放在 <manifest> 根下；<service> 放在 <application> 内。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 直链 / HLS / Gopeed 本地 REST / 网盘 CDN 拉取均需联网 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 9 及以下写入公共下载目录（Android 10+ 默认写应用私有/MediaStore，无需此权限） -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- 前台保活下载通知（Android 13+ 需运行时申请） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <application>
+        <service
+            android:name="com.yunx.android.platform.download.YunXDownloadKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>
