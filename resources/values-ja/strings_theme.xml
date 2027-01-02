@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="theme_title">テーマと外観</string>
+    <string name="language_follow_system">システムに従う</string>
+    <string name="language_zh_hans">簡体字中国語</string>
+    <string name="language_zh_hant">繁体字中国語</string>
+    <string name="language_en">英語</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_fr">フランス語</string>
+    <string name="theme_color_title">テーマカラー</string>
+    <string name="theme_color_summary_default">既定の青</string>
+    <string name="theme_color_summary_dynamic">ダイナミックカラー（壁紙）</string>
+    <string name="theme_color_summary_custom">カスタムカラー</string>
+    <string name="theme_color_dynamic_switch">ダイナミックカラー</string>
+    <string name="theme_color_dynamic_hint">壁紙から自動で色を取得</string>
+    <string name="settings_theme_mode">ダークモード</string>
+    <string name="settings_theme_color_mode">テーマカラーモード</string>
+    <string name="settings_theme_seed_color">シードカラー</string>
+    <string name="settings_app_icon_variant">アイコンの種類</string>
+    <string name="settings_clipboard_detect">クリップボード自動検出</string>
+    <string name="settings_onboarding_shown">初回ガイド完了</string>
+    <string name="settings_render_backend">描画バックエンド</string>
+    <string name="settings_ffmpeg_preview_engine">動画プレビューエンジン</string>
+    <string name="settings_ffmpeg_engine_key">FFmpeg エンジンキー</string>
+    <string name="settings_reduce_motion">アニメーションを減らす</string>
+</resources>

@@ -33,6 +33,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +57,12 @@ import androidx.compose.ui.window.WindowExceptionHandler
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
+import com.yunx.core.account.FileAccountStore
+import com.yunx.core.cloud.CloudPlatform
+import com.yunx.core.cloud.CloudProviderFactory
+import com.yunx.core.cloud.CloudSettingsReader
 import com.yunx.core.github.GitHubMirror
+import com.yunx.core.settings.YunXServices
 import com.yunx.core.github.GitHubTokenStore
 import com.yunx.desktop.features.desktop.bridge.BrowserBridgeServer
 import com.yunx.desktop.features.desktop.clipboard.ClipboardLinkController
@@ -72,8 +79,15 @@ import com.yunx.desktop.features.desktop.components.SnackbarController
 import com.yunx.desktop.features.desktop.components.SnackbarKind
 import com.yunx.desktop.features.desktop.login.JcefLoginService
 import com.yunx.desktop.features.desktop.preview.PreviewService
-import com.yunx.desktop.features.download.DownloadScreen
 import com.yunx.desktop.features.github.GitHubSignInDialog
+import com.yunx.desktop.features.cloud.CloudDriveScreen
+import com.yunx.desktop.features.cloud.DesktopCloudViewModel
+import com.yunx.desktop.features.download.DownloadScreen
+import com.yunx.desktop.features.parse.DesktopYunXApp
+import com.yunx.desktop.features.settings.SettingsScreen
+import com.yunx.desktop.features.upload.DesktopFileDialog
+import com.yunx.desktop.features.upload.UploadScreen
+import com.yunx.desktop.features.parse.createDesktopCoreClient
 import com.yunx.desktop.platform.DesktopPlatformBindings
 import com.yunx.desktop.platform.PlatformContext
 import com.yunx.desktop.platform.fs.DesktopActions
@@ -92,6 +106,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.awt.Frame
+import java.io.File
 
 // ---- 窗口 / 关闭行为设置键（契约键名：windowPosition / closeBehavior / renderBackend）----
 private const val KEY_CLOSE_BEHAVIOR = "closeBehavior"
@@ -133,8 +148,19 @@ fun main() {
     val softwareRendering = applyRenderBackend()
     applyMotionPolicy(softwareRendering)
 
-    // 平台绑定（AI-5 的 SettingsStore / DiagnosticLog 合并后可在此传入适配器）
-    DesktopPlatformBindings.bindAll()
+    // 统一账号存储：认证备份、网盘 Provider 与解析页共用同一份 accounts.json
+    val desktopAccountStore = FileAccountStore(
+        File(File(System.getProperty("user.home"), ".yunx").apply { mkdirs() }, "accounts.json")
+    )
+    // AI-5 统一服务装配；把 SettingsStore / DiagnosticLog 绑定到 AI-2 桌面平台接缝
+    val yunxServices: YunXServices = DesktopYunXServices.create(desktopAccountStore)
+    DesktopPlatformBindings.bindAll(
+        diagnosticLog = yunxServices.diagnosticLog,
+        settingsBackend = object : SettingsBridge.KeyValueBackend {
+            override fun getString(key: String): String = yunxServices.settings.get(key)
+            override fun putString(key: String, value: String) { yunxServices.settings.set(key, value) }
+        }
+    )
     PlatformContext.init()
     DesktopPlatformBindings.applyNetworkSettings()
 
@@ -164,6 +190,30 @@ fun main() {
 
     application {
         val scope = rememberCoroutineScope()
+        val coreClient = remember { createDesktopCoreClient(accountStore = desktopAccountStore) }
+        val cloudRegistry = remember { CloudProviderFactory.registry(coreClient.accountStore) }
+        val cloudSettings = remember {
+            object : CloudSettingsReader {
+                override fun getBoolean(key: String, default: Boolean): Boolean {
+                    val raw = yunxServices.settings.get(key)
+                    return raw.ifEmpty { default.toString() }.toBooleanStrictOrNull() ?: default
+                }
+                override fun getString(key: String, default: String): String =
+                    yunxServices.settings.get(key).ifEmpty { default }
+            }
+        }
+        val cloudVm = remember { DesktopCloudViewModel(cloudRegistry, cloudSettings, { "default" }) }
+        val uploadDialog = remember {
+            object : DesktopFileDialog {
+                override fun pickFiles(allowMultiple: Boolean): List<String> {
+                    val dialog = java.awt.FileDialog((null as Frame?), "选择要上传的文件", java.awt.FileDialog.LOAD)
+                    dialog.isMultipleMode = allowMultiple
+                    dialog.isVisible = true
+                    return dialog.files?.map { it.absolutePath }.orEmpty()
+                }
+            }
+        }
+        var rootTab by remember { mutableStateOf(0) }
         var mainWindow by remember { mutableStateOf<Frame?>(null) }
         var closeRequested by remember { mutableStateOf(false) }
         var suppressCloseRequest by remember { mutableStateOf(false) }
@@ -290,35 +340,74 @@ fun main() {
 
             YunXTheme(darkTheme) {
                 Box(Modifier.fillMaxSize()) {
-                    DesktopHome(
-                        onRequestClose = { closeRequested = true },
-                        onPickCustomPosition = {
-                            val frame = window as? Frame
-                            if (frame != null) {
-                                val scale = frame.graphicsConfiguration.defaultTransform.scaleX.toFloat()
-                                Thread {
-                                    val picked = PositionPicker.pick(
-                                        boxWidth = frame.width,
-                                        boxHeight = frame.height,
-                                        initialX = frame.x,
-                                        initialY = frame.y,
-                                        scale = scale,
-                                        colorRgb = 0x6750A4,
-                                        reduceMotion = softwareRendering ||
-                                            DesktopMotionPolicy.reducedMotion
-                                    )
-                                    if (picked != null) {
-                                        PlatformContext.miscPrefs.put(
-                                            MISC_CUSTOM_POSITION,
-                                            "${picked.x},${picked.y}"
-                                        )
-                                        SettingsBridge.putString(KEY_WINDOW_POSITION, POS_CUSTOM)
-                                        runCatching { frame.setLocation(picked.x, picked.y) }
-                                    }
-                                }.start()
+                    Column(Modifier.fillMaxSize()) {
+                        TabRow(selectedTabIndex = rootTab) {
+                            listOf("解析与账号", "网盘与上传", "下载中心", "设置", "桌面能力").forEachIndexed { index, title ->
+                                Tab(
+                                    selected = rootTab == index,
+                                    onClick = { rootTab = index },
+                                    text = { Text(title) }
+                                )
                             }
                         }
-                    )
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            if (rootTab == 0) {
+                                DesktopYunXApp(coreClient)
+                            } else if (rootTab == 1) {
+                                Column(Modifier.fillMaxSize()) {
+                                    CloudDriveScreen(vm = cloudVm)
+                                    UploadScreen(
+                                        registry = cloudRegistry,
+                                        platform = CloudPlatform.QUARK,
+                                        accountId = "default",
+                                        dialog = uploadDialog,
+                                    )
+                                }
+                            } else if (rootTab == 2) {
+                                DownloadScreen(onBack = { rootTab = 0 })
+                            } else if (rootTab == 3) {
+                                SettingsScreen(
+                                    services = yunxServices,
+                                    onExternalRoute = { route ->
+                                        when (route) {
+                                            "ENGINES", "EXPERIMENTAL", "DEBUG", "THREADS" -> rootTab = 2
+                                        }
+                                    },
+                                    isWindows = true,
+                                )
+                            } else {
+                                DesktopHome(
+                                    onRequestClose = { closeRequested = true },
+                                    onPickCustomPosition = {
+                                        val frame = window as? Frame
+                                        if (frame != null) {
+                                            val scale = frame.graphicsConfiguration.defaultTransform.scaleX.toFloat()
+                                            Thread {
+                                                val picked = PositionPicker.pick(
+                                                    boxWidth = frame.width,
+                                                    boxHeight = frame.height,
+                                                    initialX = frame.x,
+                                                    initialY = frame.y,
+                                                    scale = scale,
+                                                    colorRgb = 0x6750A4,
+                                                    reduceMotion = softwareRendering ||
+                                                        DesktopMotionPolicy.reducedMotion
+                                                )
+                                                if (picked != null) {
+                                                    PlatformContext.miscPrefs.put(
+                                                        MISC_CUSTOM_POSITION,
+                                                        "${picked.x},${picked.y}"
+                                                    )
+                                                    SettingsBridge.putString(KEY_WINDOW_POSITION, POS_CUSTOM)
+                                                    runCatching { frame.setLocation(picked.x, picked.y) }
+                                                }
+                                            }.start()
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
 
                     // 剪贴板分享链接监听 + 弹窗
                     ClipboardLinkDetector()
@@ -369,11 +458,6 @@ private fun DesktopHome(
     onPickCustomPosition: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    var showDownload by remember { mutableStateOf(false) }
-    if (showDownload) {
-        DownloadScreen(onBack = { showDownload = false })
-        return
-    }
     var signedIn by remember { mutableStateOf(GitHubTokenStore.hasToken()) }
     var showGitHubDialog by remember { mutableStateOf(false) }
     var closeBehavior by remember { mutableStateOf(SettingsBridge.getString(KEY_CLOSE_BEHAVIOR) ?: CLOSE_ASK) }
@@ -417,8 +501,6 @@ private fun DesktopHome(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Button(onClick = { showDownload = true }) { Text("下载中心") }
-                Spacer(Modifier.width(8.dp))
                 TextButton(onClick = onRequestClose) { Text("关闭窗口") }
             }
 

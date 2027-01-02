@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI-3 资源汇总：图标变体/磁贴占位矢量，合并时用 references/YunX 的正式图标资源覆盖 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FF3D7BFF" android:pathData="M24,4 L44,24 L24,44 L4,24 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M24,16 L32,24 L24,32 L16,24 Z" />
+</vector>

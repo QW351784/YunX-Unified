@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="storage_preset_default">ユーザーディレクトリ</string>
+    <string name="storage_preset_app_dir">アプリのディレクトリ（ポータブル）</string>
+    <string name="storage_preset_custom">カスタム</string>
+    <string name="settings_storage_download_dir">ダウンロード先</string>
+    <string name="settings_storage_cache_dir">キャッシュ先</string>
+    <string name="settings_storage_db_dir">データベース先</string>
+    <string name="settings_db_encryption_level">データベース暗号化レベル</string>
+    <string name="settings_db_level_loose">緩い</string>
+    <string name="settings_db_level_normal">標準（鍵を端末に束縛）</string>
+    <string name="settings_db_level_strict">厳格（DPAPI）</string>
+    <string name="settings_db_level_sqlcipher">SQLCipher（未対応）</string>
+    <string name="settings_auth_backup_dir">認証バックアップ先</string>
+    <string name="settings_ignore_ssl_cert">SSL 証明書エラーを無視</string>
+    <string name="storage_target_not_empty">対象にデータベースが存在</string>
+    <string name="storage_not_writable">このディレクトリに書き込めません</string>
+    <string name="settings_quick_settings_tile">クイック設定タイル</string>
+    <string name="settings_float_resolve">フローティング解析</string>
+    <string name="settings_deep_link">ディープリンク</string>
+    <string name="settings_saf_download_dir">SAF ダウンロード先</string>
+    <string name="settings_permission_guided">権限ガイド完了</string>
+    <string name="settings_battery_optimization">バッテリー最適化を無視</string>
+    <string name="settings_apk_install_compat">旧 OS の APK インストール互換</string>
+    <string name="settings_media_store_save">メディアコレクションに保存</string>
+</resources>

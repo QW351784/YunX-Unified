@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AI-1 提交给 AI-3 合并的 AndroidManifest 片段（AI-1 不直接修改 AndroidManifest.xml）。
+  用途：解析器/网页登录需要网络权限；如果允许用户下载 http 明文直链，还需要
+  <application android:usesCleartextTraffic="true" ...>（由 AI-3 评估后合并）。
+-->
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

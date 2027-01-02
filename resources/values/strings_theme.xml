@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="theme_title">主题与外观</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="language_zh_hans">简体中文</string>
+    <string name="language_zh_hant">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_fr">Français</string>
+    <string name="theme_color_title">主题色</string>
+    <string name="theme_color_summary_default">默认蓝色</string>
+    <string name="theme_color_summary_dynamic">动态色彩（跟随壁纸）</string>
+    <string name="theme_color_summary_custom">自定义颜色</string>
+    <string name="theme_color_dynamic_switch">动态色彩</string>
+    <string name="theme_color_dynamic_hint">从系统壁纸自动取色</string>
+    <string name="settings_theme_mode">深色模式</string>
+    <string name="settings_theme_color_mode">主题色模式</string>
+    <string name="settings_theme_seed_color">自定义种子色</string>
+    <string name="settings_app_icon_variant">图标变体</string>
+    <string name="settings_clipboard_detect">自动识别剪贴板</string>
+    <string name="settings_onboarding_shown">已完成首次引导</string>
+    <string name="settings_render_backend">渲染后端</string>
+    <string name="settings_ffmpeg_preview_engine">视频预览引擎</string>
+    <string name="settings_ffmpeg_engine_key">FFmpeg 引擎标识</string>
+    <string name="settings_reduce_motion">减少动画</string>
+</resources>

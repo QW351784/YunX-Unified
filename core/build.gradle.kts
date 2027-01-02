@@ -27,8 +27,9 @@ kotlin {
         val jvmAndAndroidMain by creating {
             dependsOn(commonMain)
             dependencies {
-                implementation(libs.okhttp)
-                implementation(libs.kotlinx.coroutines.core)
+                // 公开 API（ChunkDownloader/HlsDownloader 等）暴露 OkHttp 类型与 Flow/suspend，需 api 传递到 androidApp/windowsApp 运行时
+                api(libs.okhttp)
+                api(libs.kotlinx.coroutines.core)
             }
         }
         val androidMain by getting { dependsOn(jvmAndAndroidMain) }
@@ -42,6 +43,7 @@ kotlin {
         val jvmTest by getting {
             dependencies {
                 implementation(libs.junit)
+                implementation(kotlin("test"))
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.okhttp.mockwebserver)
@@ -53,6 +55,7 @@ kotlin {
 android {
     namespace = "com.yunx.core"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig { minSdk = 24 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

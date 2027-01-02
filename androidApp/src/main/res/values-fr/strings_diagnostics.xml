@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="diagnostics_title">Diagnostics et journaux</string>
+    <string name="settings_diagnostic_mode">Mode diagnostic</string>
+    <string name="diagnostics_run_log">Journal d\'exécution</string>
+    <string name="diagnostics_crash_log">Journal de plantage</string>
+    <string name="diagnostics_export_zip">Exporter le zip de diagnostic</string>
+    <string name="diagnostics_clear">Effacer les journaux</string>
+    <string name="diagnostics_module">Module</string>
+    <string name="diagnostics_size">Taille : %1$s</string>
+    <string name="diagnostics_rate_limited">%1$d lignes supprimées (limite)</string>
+    <string name="diagnostics_disabled">Aucun journal écrit quand désactivé</string>
+</resources>

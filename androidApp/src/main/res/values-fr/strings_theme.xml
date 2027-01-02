@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="theme_title">Thème et apparence</string>
+    <string name="language_follow_system">Suivre le système</string>
+    <string name="language_zh_hans">Chinois simplifié</string>
+    <string name="language_zh_hant">Chinois traditionnel</string>
+    <string name="language_en">Anglais</string>
+    <string name="language_ja">Japonais</string>
+    <string name="language_fr">Français</string>
+    <string name="theme_color_title">Couleur du thème</string>
+    <string name="theme_color_summary_default">Bleu par défaut</string>
+    <string name="theme_color_summary_dynamic">Couleur dynamique (fond d\'écran)</string>
+    <string name="theme_color_summary_custom">Couleur personnalisée</string>
+    <string name="theme_color_dynamic_switch">Couleur dynamique</string>
+    <string name="theme_color_dynamic_hint">Extraire les couleurs du fond d\'écran</string>
+    <string name="settings_theme_mode">Mode sombre</string>
+    <string name="settings_theme_color_mode">Mode de couleur</string>
+    <string name="settings_theme_seed_color">Couleur de base</string>
+    <string name="settings_app_icon_variant">Variante d\'icône</string>
+    <string name="settings_clipboard_detect">Détection du presse-papiers</string>
+    <string name="settings_onboarding_shown">Guide de démarrage terminé</string>
+    <string name="settings_render_backend">Backend de rendu</string>
+    <string name="settings_ffmpeg_preview_engine">Moteur d\'aperçu vidéo</string>
+    <string name="settings_ffmpeg_engine_key">Clé du moteur FFmpeg</string>
+    <string name="settings_reduce_motion">Réduire les animations</string>
+</resources>

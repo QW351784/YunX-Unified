@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="onboarding_welcome_title">欢迎使用云析</string>
+    <string name="onboarding_welcome_body">一个工程融合三端全部功能</string>
+    <string name="onboarding_parse_title">解析分享链接</string>
+    <string name="onboarding_parse_body">支持 10 个网盘、8 个视频平台，也可直接粘贴直链</string>
+    <string name="onboarding_download_title">高速下载</string>
+    <string name="onboarding_download_body">分片并发、断点续传、多引擎与合轨</string>
+    <string name="onboarding_storage_title">储存目录</string>
+    <string name="onboarding_storage_body">下载、缓存与数据库目录可分别指定</string>
+    <string name="onboarding_notification_title">通知与权限</string>
+    <string name="onboarding_notification_body">允许通知后可查看下载进度与速度</string>
+    <string name="onboarding_permission_title">存储权限</string>
+    <string name="onboarding_permission_body">可选用系统文件夹授权，保护下载目录</string>
+    <string name="onboarding_desktop_tray_title">托盘与关闭行为</string>
+    <string name="onboarding_desktop_tray_body">可最小化到系统托盘并保留后台下载</string>
+    <string name="onboarding_finish_title">准备完成</string>
+    <string name="onboarding_finish_body">可在设置中随时调整全部选项</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_start">开始使用</string>
+</resources>

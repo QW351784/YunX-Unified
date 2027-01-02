@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="settings_proxy">ネットワークプロキシ</string>
+    <string name="settings_proxy_host">プロキシホスト</string>
+    <string name="settings_proxy_port">プロキシポート</string>
+    <string name="settings_github_mirror">GitHub ダウンロードミラー</string>
+    <string name="settings_github_mirror_fixed">固定ミラー</string>
+    <string name="settings_github_mirror_custom">カスタムミラー</string>
+    <string name="settings_accept_prerelease">プレリリース版を受け取る</string>
+    <string name="settings_ignored_version">無視するバージョン</string>
+    <string name="settings_last_update_check">最終更新確認</string>
+    <string name="settings_force_version">強制バージョン</string>
+    <string name="settings_update_notes">更新履歴</string>
+    <string name="network_update_page_hint">更新元とネットワーク設定。プロキシは GitHub 等の海外リソースのみに適用。</string>
+</resources>

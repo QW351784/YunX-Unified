@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="storage_preset_default">用戶目錄</string>
+    <string name="storage_preset_app_dir">應用所在目錄（便攜）</string>
+    <string name="storage_preset_custom">自定義</string>
+    <string name="settings_storage_download_dir">下載目錄</string>
+    <string name="settings_storage_cache_dir">緩存目錄</string>
+    <string name="settings_storage_db_dir">數據庫目錄</string>
+    <string name="settings_db_encryption_level">數據庫加密等級</string>
+    <string name="settings_db_level_loose">寬鬆</string>
+    <string name="settings_db_level_normal">普通（密鑰綁定本機）</string>
+    <string name="settings_db_level_strict">嚴格（DPAPI）</string>
+    <string name="settings_db_level_sqlcipher">SQLCipher（暫未支持）</string>
+    <string name="settings_auth_backup_dir">認證備份目錄</string>
+    <string name="settings_ignore_ssl_cert">忽略 SSL 證書校驗</string>
+    <string name="storage_target_not_empty">目標目錄已存在數據庫文件</string>
+    <string name="storage_not_writable">該目錄不可寫</string>
+    <string name="settings_quick_settings_tile">快捷設置磁貼</string>
+    <string name="settings_float_resolve">輕量懸浮解析</string>
+    <string name="settings_deep_link">深鏈接與打開方式</string>
+    <string name="settings_saf_download_dir">SAF 下載目錄</string>
+    <string name="settings_permission_guided">已完成權限引導</string>
+    <string name="settings_battery_optimization">忽略電池優化</string>
+    <string name="settings_apk_install_compat">APK 安裝舊系統兼容</string>
+    <string name="settings_media_store_save">保存到媒體集合</string>
+</resources>

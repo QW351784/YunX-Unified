@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 资源汇总（分功能文件）
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     5 语言同 key / 同占位符；AI-5 的合并校验需覆盖本组新文件，见 CONTRACT_CHANGES.md -->
+<resources>
+    <string name="upload_title">Téléverser</string>
+    <string name="upload_pick">Choisir des fichiers</string>
+    <string name="upload_progress">Envoi %1$s/%2$s</string>
+    <string name="upload_cancel">Annuler</string>
+    <string name="upload_preparing">Préparation</string>
+    <string name="upload_uploading">Envoi</string>
+    <string name="upload_finishing">Finalisation</string>
+    <string name="upload_done">%1$s fichiers envoyés</string>
+    <string name="upload_failed">Échec : %1$s</string>
+    <string name="upload_cancelled">Annulé</string>
+    <string name="upload_size_unreadable">Taille illisible</string>
+    <string name="upload_unsupported">Envoi non pris en charge</string>
+    <string name="upload_resume">Reprise</string>
+</resources>

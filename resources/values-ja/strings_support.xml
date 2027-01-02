@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="support_developers_title">開発者を支援</string>
+    <string name="support_donate">支援する</string>
+    <string name="support_save_qr">支援 QR を保存</string>
+    <string name="support_saved">ダウンロード先に保存済み</string>
+    <string name="support_offline_hint">オフライン：キャッシュ情報を表示</string>
+    <string name="settings_support_qr_saved">支援 QR 保存済み</string>
+</resources>

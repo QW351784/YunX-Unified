@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="settings_proxy">网络代理</string>
+    <string name="settings_proxy_host">代理主机</string>
+    <string name="settings_proxy_port">代理端口</string>
+    <string name="settings_github_mirror">GitHub 下载镜像</string>
+    <string name="settings_github_mirror_fixed">固定镜像</string>
+    <string name="settings_github_mirror_custom">自定义镜像</string>
+    <string name="settings_accept_prerelease">接受预发布版更新</string>
+    <string name="settings_ignored_version">忽略版本</string>
+    <string name="settings_last_update_check">上次检查更新</string>
+    <string name="settings_force_version">强制版本</string>
+    <string name="settings_update_notes">更新说明</string>
+    <string name="network_update_page_hint">更新来源与网络连接相关设置。代理仅用于访问 GitHub 等海外资源，不影响网盘解析。</string>
+</resources>

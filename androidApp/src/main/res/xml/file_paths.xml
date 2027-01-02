@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI-3 独占 res/xml：APK 安装 / 真实 MIME 打开 / 系统分享共用 FileProvider 路径。 -->
+<paths>
+    <files-path name="files" path="." />
+    <cache-path name="cache" path="." />
+    <external-files-path name="external_files" path="." />
+    <external-path name="external" path="Download/YunX/" />
+    <external-cache-path name="external_cache" path="." />
+</paths>

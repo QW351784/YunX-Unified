@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="settings_proxy">Network proxy</string>
+    <string name="settings_proxy_host">Proxy host</string>
+    <string name="settings_proxy_port">Proxy port</string>
+    <string name="settings_github_mirror">GitHub download mirror</string>
+    <string name="settings_github_mirror_fixed">Fixed mirror</string>
+    <string name="settings_github_mirror_custom">Custom mirror</string>
+    <string name="settings_accept_prerelease">Accept pre-release updates</string>
+    <string name="settings_ignored_version">Ignored version</string>
+    <string name="settings_last_update_check">Last update check</string>
+    <string name="settings_force_version">Forced version</string>
+    <string name="settings_update_notes">Release notes</string>
+    <string name="network_update_page_hint">Update sources and network settings. Proxy applies to GitHub and other overseas resources only.</string>
+</resources>

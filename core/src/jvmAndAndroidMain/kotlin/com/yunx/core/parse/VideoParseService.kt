@@ -5,6 +5,8 @@
  */
 package com.yunx.core.parse
 
+import com.yunx.core.account.AccountRecord
+import com.yunx.core.account.AccountStore
 import com.yunx.core.api.DirectDownloadLink
 import com.yunx.core.legacy.data.download.MediaNaming
 import com.yunx.core.legacy.data.network.video.DetectedVideoLink
@@ -93,7 +95,11 @@ fun interface VideoCookieProvider {
  * 解析器沿用 AGPL-3.0 的 YunX 原实现（8 平台，含微信公众平台）；本类不访问 UI、不写历史。
  */
 class VideoParseService(
-    private val cookieProvider: VideoCookieProvider = VideoCookieProvider { "" },
+    private val accountStore: AccountStore? = null,
+    private val cookieProvider: VideoCookieProvider = VideoCookieProvider { site ->
+        // 视频平台账号按旧备份格式存为 `video:<SITE>`（如 video:BILIBILI），取主账号 Cookie
+        accountStore?.primary(AccountRecord.videoPlatform(site.name))?.cookie.orEmpty()
+    },
     private val clientProvider: () -> okhttp3.OkHttpClient = { com.yunx.core.legacy.data.network.HttpClients.apiClient() },
     @Volatile var detailedNaming: Boolean = false,
 ) {

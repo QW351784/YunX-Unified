@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="support_developers_title">支持開發者</string>
+    <string name="support_donate">讚賞</string>
+    <string name="support_save_qr">保存讚賞碼</string>
+    <string name="support_saved">已保存到下載目錄</string>
+    <string name="support_offline_hint">網絡不可用，顯示本地緩存信息</string>
+    <string name="settings_support_qr_saved">讚賞碼已保存</string>
+</resources>

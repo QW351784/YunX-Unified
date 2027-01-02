@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="about_project_repo">項目倉庫</string>
+    <string name="about_license">開源許可</string>
+    <string name="about_check_update">檢查更新</string>
+    <string name="about_developer_debug">開發調試</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_upstream">融合來源</string>
+    <string name="about_supported_platforms">支持的網盤與視頻平臺</string>
+    <string name="about_long_press_hint">長按版本號進入開發調試</string>
+</resources>

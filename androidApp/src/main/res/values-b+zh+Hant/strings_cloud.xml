@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 资源汇总（分功能文件）
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     5 语言同 key / 同占位符；AI-5 的合并校验需覆盖本组新文件，见 CONTRACT_CHANGES.md -->
+<resources>
+    <string name="cloud_title">個人網盤</string>
+    <string name="cloud_browse">目錄瀏覽</string>
+    <string name="cloud_quota">容量配額</string>
+    <string name="cloud_thumbnails">列表縮略圖</string>
+    <string name="cloud_multi_line">文件名多行顯示</string>
+    <string name="cloud_hide_unlogged">隱藏未登錄網盤</string>
+    <string name="cloud_drive_order">網盤排序</string>
+    <string name="cloud_create_folder">新建文件夾</string>
+    <string name="cloud_rename">重命名</string>
+    <string name="cloud_move">移動</string>
+    <string name="cloud_delete">刪除</string>
+    <string name="cloud_batch">多選批量操作</string>
+    <string name="cloud_share_create">創建分享</string>
+    <string name="cloud_share_save">轉存到網盤</string>
+    <string name="cloud_direct_link">取直鏈</string>
+    <string name="cloud_folder_picker">選擇目錄</string>
+    <string name="cloud_unsupported">該平臺暫不支持此操作</string>
+    <string name="cloud_provider_unwired">該網盤尚未接入</string>
+    <string name="cloud_progress">%1$s / %2$s</string>
+    <string name="cloud_open_folder">完成後打開文件夾</string>
+</resources>

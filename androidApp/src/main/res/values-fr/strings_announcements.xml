@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="announcement_list_title">Liste des annonces</string>
+    <string name="announcement_detail_title">Détails de l\'annonce</string>
+    <string name="announcement_popup_title">Dernière annonce</string>
+    <string name="announcement_read">Compris</string>
+    <string name="announcement_unread">%1$d non lues</string>
+    <string name="announcement_pinned">Épinglé</string>
+    <string name="announcement_views">%1$d vues</string>
+    <string name="announcement_load_more">Charger plus</string>
+    <string name="announcement_load_failed">Échec du chargement : %1$s</string>
+    <string name="settings_announcement_last_seen">Dernière annonce lue</string>
+</resources>

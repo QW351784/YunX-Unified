@@ -14,6 +14,7 @@ plugins {
 android {
     namespace = "com.yunx.app"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.yunx.app"
@@ -44,5 +45,6 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation("androidx.documentfile:documentfile:1.1.0")
     debugImplementation(libs.androidx.ui.tooling)
 }

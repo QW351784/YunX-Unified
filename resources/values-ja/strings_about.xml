@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="about_project_repo">プロジェクトリポジトリ</string>
+    <string name="about_license">オープンソースライセンス</string>
+    <string name="about_check_update">更新を確認</string>
+    <string name="about_developer_debug">開発者デバッグ</string>
+    <string name="about_version">バージョン %1$s</string>
+    <string name="about_upstream">統合元</string>
+    <string name="about_supported_platforms">対応クラウド・動画プラットフォーム</string>
+    <string name="about_long_press_hint">バージョンを長押しでデバッグ</string>
+</resources>

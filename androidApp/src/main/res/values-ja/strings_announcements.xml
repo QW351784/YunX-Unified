@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="announcement_list_title">お知らせ一覧</string>
+    <string name="announcement_detail_title">お知らせ詳細</string>
+    <string name="announcement_popup_title">最新のお知らせ</string>
+    <string name="announcement_read">閉じる</string>
+    <string name="announcement_unread">未読 %1$d 件</string>
+    <string name="announcement_pinned">固定</string>
+    <string name="announcement_views">閲覧 %1$d 回</string>
+    <string name="announcement_load_more">さらに読み込む</string>
+    <string name="announcement_load_failed">読み込み失敗：%1$s</string>
+    <string name="settings_announcement_last_seen">最後に読んだお知らせ</string>
+</resources>

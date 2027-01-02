@@ -119,7 +119,9 @@ class ChunkDownloader(
                 }
             }
         }
-        if (size <= 0 || !range || name.isNullOrBlank()) {
+        // HEAD 已给出明确大小时不再发 Range: bytes=0-0 探测：部分服务端忽略 Range 会返回整文件，
+        // 探测阶段读取/丢弃整段响应既浪费流量，也可能让复用连接状态错位；只有大小未知时才 GET 探测。
+        if (size <= 0) {
             runCatching {
                 val req = Request.Builder().url(url).header("Range", "bytes=0-0")
                     .applyHeaders(headers).get().build()
@@ -131,7 +133,7 @@ class ChunkDownloader(
                         if (cr?.total != null && cr.total > 0) size = cr.total
                         name = name ?: HttpRangePolicy.fileNameFromDisposition(resp.header("Content-Disposition"))
                         mime = mime ?: resp.header("Content-Type")
-                    } else if (resp.isSuccessful && size <= 0) {
+                    } else if (resp.isSuccessful) {
                         resp.header("Content-Length")?.toLongOrNull()?.let { if (it > 0) size = it }
                         name = name ?: HttpRangePolicy.fileNameFromDisposition(resp.header("Content-Disposition"))
                         mime = mime ?: resp.header("Content-Type")
@@ -230,7 +232,7 @@ class ChunkDownloader(
             try {
                 call.execute().use { resp ->
                     if (resp.code == 416 && total > 0 && part.length() >= total) {
-                        return@use finishPart(part, target, total, expectedSha256, config.fullSha256Enabled || expectedSha256.isNotBlank(), onEvent)
+                        return@withContext finishPart(part, target, total, expectedSha256, config.fullSha256Enabled || expectedSha256.isNotBlank(), onEvent)
                     }
                     if (!resp.isSuccessful) throw java.io.IOException("HTTP ${resp.code}")
                     val append = existing > 0 && resp.code == 206
@@ -265,7 +267,7 @@ class ChunkDownloader(
                     }
                     onProgress(written, total, 0, 1)
                     if (total > 0 && written < total) throw java.io.IOException("连接提前结束（$written/$total）")
-                    return@use finishPart(part, target, total, expectedSha256, config.fullSha256Enabled || expectedSha256.isNotBlank(), onEvent)
+                    return@withContext finishPart(part, target, total, expectedSha256, config.fullSha256Enabled || expectedSha256.isNotBlank(), onEvent)
                 }
             } catch (e: CancellationException) {
                 throw e

@@ -1,19 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- YunX (云析) - Unified Android shell. Copyright (C) 2026 CYQawa and YunX contributors. SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- 基线占位 Manifest：权限、Service、深链接等由 AI-3 作为唯一 owner 合并，其它 AI 只提交 manifest 片段。 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 独占 Android 平台宿主/Manifest 合并
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     来源: references/YunX/app/src/main/AndroidManifest.xml（10 平台 activity-alias 深链接、权限、磁贴、悬浮解析）
+     AI-4 的 DownloadService/通知声明、AI-1 的登录 Activity 条目按 docs/YunX-Unified分工说明.md §4.2 由 AI-3 合并，
+     待合并条目清单见 output/AI-3/android_manifest_entries.xml。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+
     <application
+        android:name=".YunXApp"
         android:allowBackup="false"
+        android:icon="@drawable/icon"
+        android:roundIcon="@drawable/icon"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:requestLegacyExternalStorage="true"
+        android:theme="@style/Theme.YunX">
+
+        <!-- singleTask：深链接复用同一实例，onNewIntent 送达 -->
         <activity
-            android:name="com.yunx.android.MainActivity"
-            android:exported="true">
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.YunX">
+            <!-- 启动项由 com.yunx.android.icon.* activity-alias 提供（图标变体），避免桌面出现两个图标 -->
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
         </activity>
+
+        <!-- 10 平台深链接：activity-alias 可用 PackageManager.setComponentEnabledSetting 按平台开关；
+             一律不开 autoVerify（域名不属于本项目）。alias 名与 LinkOpenTarget.kt 逐字一致。 -->
+        <activity-alias android:name="com.yunx.android.link.QuarkLink" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="pan.quark.cn" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.UcLink" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="drive.uc.cn" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.XunleiLink" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="pan.xunlei.com" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.BaiduLink" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="pan.baidu.com" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.C139Link" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="yun.139.com" android:pathPrefix="/shareweb/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.Pan123Link" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.123pan.com" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.Pan115Link" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="115cdn.com" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.GuangyaLink" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.guangya.top" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.LanzouLink" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="wwx.lanzouy.com" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.link.ILanzouLink" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.ilanzou.com" android:pathPrefix="/s/" /></intent-filter>
+        </activity-alias>
+
+        <!-- 系统分享 / 选中文本 / 打开方式：MainActivity 统一接 DeepLinks.handle -->
+        <activity-alias android:name="com.yunx.android.link.ShareText" android:exported="true" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.PROCESS_TEXT" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
+        </activity-alias>
+
+        <!-- 应用图标变体：一次只启用一个（DynamicIcon.kt） -->
+        <activity-alias android:name="com.yunx.android.icon.Default" android:enabled="true" android:exported="true" android:icon="@drawable/icon" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.icon.Classic" android:enabled="false" android:exported="true" android:icon="@drawable/icon_classic" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="com.yunx.android.icon.Mono" android:enabled="false" android:exported="true" android:icon="@drawable/icon_mono" android:targetActivity=".MainActivity" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+
+        <!-- AI-4：下载前台保活服务（AI-4 交付名为 YunXDownloadKeepAliveService） -->
+        <service android:name="com.yunx.android.platform.download.YunXDownloadKeepAliveService"
+            android:exported="false" android:foregroundServiceType="dataSync" />
+
+        <!-- AI-3：快捷设置磁贴 -->
+        <service android:name="com.yunx.android.platform.android.YunXDownloadTileService"
+            android:exported="true" android:icon="@drawable/icon_tile" android:label="@string/tile_download"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+
+        <!-- 轻量悬浮解析 / 崩溃测试页（透明无动画） -->
+        <activity android:name="com.yunx.android.platform.android.FloatResolveActivity" android:exported="false" android:theme="@style/Theme.YunX.Transparent" />
+        <activity android:name="com.yunx.android.platform.android.CrashTestActivity" android:exported="false" />
+
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="diagnostics_title">诊断与日志</string>
+    <string name="settings_diagnostic_mode">诊断模式</string>
+    <string name="diagnostics_run_log">运行日志</string>
+    <string name="diagnostics_crash_log">崩溃日志</string>
+    <string name="diagnostics_export_zip">导出诊断包</string>
+    <string name="diagnostics_clear">清空日志</string>
+    <string name="diagnostics_module">模块</string>
+    <string name="diagnostics_size">大小：%1$s</string>
+    <string name="diagnostics_rate_limited">限流丢弃 %1$d 行</string>
+    <string name="diagnostics_disabled">关闭时不写入任何日志</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="announcement_list_title">公告列表</string>
+    <string name="announcement_detail_title">公告详情</string>
+    <string name="announcement_popup_title">最新公告</string>
+    <string name="announcement_read">知道了</string>
+    <string name="announcement_unread">%1$d 条未读</string>
+    <string name="announcement_pinned">置顶</string>
+    <string name="announcement_views">%1$d 次浏览</string>
+    <string name="announcement_load_more">加载更多</string>
+    <string name="announcement_load_failed">加载失败：%1$s</string>
+    <string name="settings_announcement_last_seen">最近已读公告</string>
+</resources>

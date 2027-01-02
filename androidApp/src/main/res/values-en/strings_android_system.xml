@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 资源汇总（分功能文件）
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     5 语言同 key / 同占位符；AI-5 的合并校验需覆盖本组新文件，见 CONTRACT_CHANGES.md -->
+<resources>
+    <string name="app_name">YunX</string>
+    <string name="tile_download">Download tile</string>
+    <string name="system_permission_guide">Permissions</string>
+    <string name="system_battery">Ignore battery optimization</string>
+    <string name="system_all_files">All files access</string>
+    <string name="system_notifications">Notifications</string>
+    <string name="system_install">Install unknown apps</string>
+    <string name="system_saf_dir">Download folder (SAF)</string>
+    <string name="system_link_open">Link opening</string>
+    <string name="system_share">System share</string>
+    <string name="system_process_text">Selected text</string>
+    <string name="system_float_resolve">Floating resolve</string>
+    <string name="system_media_save">Save to gallery</string>
+    <string name="system_apk_install">Install APK</string>
+    <string name="system_icon_variant">App icon variant</string>
+    <string name="system_dynamic_color">Dynamic color</string>
+    <string name="system_crash_test">Crash test page</string>
+</resources>

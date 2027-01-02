@@ -87,6 +87,7 @@ class DownloadCoreTest {
         val server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
+
                 return if (request.method == "HEAD") {
                     MockResponse().setResponseCode(200).addHeader("Content-Length", content.size.toString())
                 } else {

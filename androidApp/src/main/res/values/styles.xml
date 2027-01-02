@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI-3 资源汇总：宿主主题（Compose Material3 运行时主题由 AI-5 ThemeController 驱动） -->
+<resources>
+    <style name="Theme.YunX" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+    <style name="Theme.YunX.Transparent" parent="Theme.YunX">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

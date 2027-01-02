@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="diagnostics_title">Diagnostics &amp; logs</string>
+    <string name="settings_diagnostic_mode">Diagnostic mode</string>
+    <string name="diagnostics_run_log">Runtime log</string>
+    <string name="diagnostics_crash_log">Crash log</string>
+    <string name="diagnostics_export_zip">Export diagnostic zip</string>
+    <string name="diagnostics_clear">Clear logs</string>
+    <string name="diagnostics_module">Module</string>
+    <string name="diagnostics_size">Size: %1$s</string>
+    <string name="diagnostics_rate_limited">Dropped %1$d lines (rate limit)</string>
+    <string name="diagnostics_disabled">No log is written when disabled</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="storage_preset_default">Dossier utilisateur</string>
+    <string name="storage_preset_app_dir">Dossier de l\'application (portable)</string>
+    <string name="storage_preset_custom">Personnalisé</string>
+    <string name="settings_storage_download_dir">Dossier de téléchargement</string>
+    <string name="settings_storage_cache_dir">Dossier de cache</string>
+    <string name="settings_storage_db_dir">Dossier de la base</string>
+    <string name="settings_db_encryption_level">Niveau de chiffrement de la base</string>
+    <string name="settings_db_level_loose">Souple</string>
+    <string name="settings_db_level_normal">Normal (clé liée à l\'appareil)</string>
+    <string name="settings_db_level_strict">Strict (DPAPI)</string>
+    <string name="settings_db_level_sqlcipher">SQLCipher (non pris en charge)</string>
+    <string name="settings_auth_backup_dir">Dossier de sauvegarde d\'authentification</string>
+    <string name="settings_ignore_ssl_cert">Ignorer les erreurs de certificat SSL</string>
+    <string name="storage_target_not_empty">Le dossier cible contient déjà une base</string>
+    <string name="storage_not_writable">Dossier non accessible en écriture</string>
+    <string name="settings_quick_settings_tile">Tuile des réglages rapides</string>
+    <string name="settings_float_resolve">Analyse flottante</string>
+    <string name="settings_deep_link">Liens profonds</string>
+    <string name="settings_saf_download_dir">Dossier SAF</string>
+    <string name="settings_permission_guided">Guide des autorisations terminé</string>
+    <string name="settings_battery_optimization">Ignorer l\'optimisation batterie</string>
+    <string name="settings_apk_install_compat">Compatibilité d\'installation APK</string>
+    <string name="settings_media_store_save">Enregistrer dans la médiathèque</string>
+</resources>

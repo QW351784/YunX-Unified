@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="support_developers_title">Support developers</string>
+    <string name="support_donate">Donate</string>
+    <string name="support_save_qr">Save donation QR code</string>
+    <string name="support_saved">Saved to the download directory</string>
+    <string name="support_offline_hint">Offline: showing cached information</string>
+    <string name="settings_support_qr_saved">Donation QR saved</string>
+</resources>

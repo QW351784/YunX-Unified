@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 资源汇总（分功能文件）
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     5 语言同 key / 同占位符；AI-5 的合并校验需覆盖本组新文件，见 CONTRACT_CHANGES.md -->
+<resources>
+    <string name="upload_title">アップロード</string>
+    <string name="upload_pick">ファイルを選択（複数可）</string>
+    <string name="upload_progress">アップロード %1$s/%2$s</string>
+    <string name="upload_cancel">キャンセル</string>
+    <string name="upload_preparing">準備中</string>
+    <string name="upload_uploading">アップロード中</string>
+    <string name="upload_finishing">完了処理中</string>
+    <string name="upload_done">%1$s 件アップロードしました</string>
+    <string name="upload_failed">失敗：%1$s</string>
+    <string name="upload_cancelled">キャンセル済み</string>
+    <string name="upload_size_unreadable">サイズを取得できません</string>
+    <string name="upload_unsupported">アップロード非対応</string>
+    <string name="upload_resume">レジューム</string>
+</resources>

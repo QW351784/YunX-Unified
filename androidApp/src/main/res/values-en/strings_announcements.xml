@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="announcement_list_title">Announcements</string>
+    <string name="announcement_detail_title">Announcement details</string>
+    <string name="announcement_popup_title">Latest announcement</string>
+    <string name="announcement_read">Got it</string>
+    <string name="announcement_unread">%1$d unread</string>
+    <string name="announcement_pinned">Pinned</string>
+    <string name="announcement_views">%1$d views</string>
+    <string name="announcement_load_more">Load more</string>
+    <string name="announcement_load_failed">Failed to load: %1$s</string>
+    <string name="settings_announcement_last_seen">Last read announcement</string>
+</resources>

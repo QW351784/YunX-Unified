@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="theme_title">Theme &amp; appearance</string>
+    <string name="language_follow_system">Follow system</string>
+    <string name="language_zh_hans">简体中文</string>
+    <string name="language_zh_hant">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_fr">Français</string>
+    <string name="theme_color_title">Theme color</string>
+    <string name="theme_color_summary_default">Default blue</string>
+    <string name="theme_color_summary_dynamic">Dynamic color (wallpaper)</string>
+    <string name="theme_color_summary_custom">Custom color</string>
+    <string name="theme_color_dynamic_switch">Dynamic color</string>
+    <string name="theme_color_dynamic_hint">Pick colors from the system wallpaper</string>
+    <string name="settings_theme_mode">Dark mode</string>
+    <string name="settings_theme_color_mode">Theme color mode</string>
+    <string name="settings_theme_seed_color">Seed color</string>
+    <string name="settings_app_icon_variant">Icon variant</string>
+    <string name="settings_clipboard_detect">Clipboard link detection</string>
+    <string name="settings_onboarding_shown">First-run guide completed</string>
+    <string name="settings_render_backend">Render backend</string>
+    <string name="settings_ffmpeg_preview_engine">Video preview engine</string>
+    <string name="settings_ffmpeg_engine_key">FFmpeg engine key</string>
+    <string name="settings_reduce_motion">Reduce motion</string>
+</resources>

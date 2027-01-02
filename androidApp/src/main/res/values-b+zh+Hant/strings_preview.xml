@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 资源汇总（分功能文件）
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     5 语言同 key / 同占位符；AI-5 的合并校验需覆盖本组新文件，见 CONTRACT_CHANGES.md -->
+<resources>
+    <string name="preview_title">在線預覽</string>
+    <string name="preview_image">圖片預覽</string>
+    <string name="preview_text">文本預覽</string>
+    <string name="preview_media">音視頻播放</string>
+    <string name="preview_unsupported">該文件類型不支持在線預覽</string>
+    <string name="preview_load">加載預覽</string>
+    <string name="preview_open_with">打開方式</string>
+    <string name="preview_mime">真實 MIME 打開</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 资源汇总（分功能文件）
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     5 语言同 key / 同占位符；AI-5 的合并校验需覆盖本组新文件，见 CONTRACT_CHANGES.md -->
+<resources>
+    <string name="cloud_title">My Cloud</string>
+    <string name="cloud_browse">Browse</string>
+    <string name="cloud_quota">Storage</string>
+    <string name="cloud_thumbnails">List thumbnails</string>
+    <string name="cloud_multi_line">Multi-line file names</string>
+    <string name="cloud_hide_unlogged">Hide signed-out drives</string>
+    <string name="cloud_drive_order">Drive order</string>
+    <string name="cloud_create_folder">New folder</string>
+    <string name="cloud_rename">Rename</string>
+    <string name="cloud_move">Move</string>
+    <string name="cloud_delete">Delete</string>
+    <string name="cloud_batch">Batch actions</string>
+    <string name="cloud_share_create">Create share</string>
+    <string name="cloud_share_save">Save to cloud</string>
+    <string name="cloud_direct_link">Get direct link</string>
+    <string name="cloud_folder_picker">Choose folder</string>
+    <string name="cloud_unsupported">This drive does not support the action</string>
+    <string name="cloud_provider_unwired">Provider not registered</string>
+    <string name="cloud_progress">%1$s / %2$s</string>
+    <string name="cloud_open_folder">Open folder when done</string>
+</resources>

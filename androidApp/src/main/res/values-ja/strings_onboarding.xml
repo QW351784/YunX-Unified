@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="onboarding_welcome_title">雲析へようこそ</string>
+    <string name="onboarding_welcome_body">3 アプリの全機能を 1 つに</string>
+    <string name="onboarding_parse_title">共有リンクを解析</string>
+    <string name="onboarding_parse_body">10 クラウド・8 動画サイト、直リンクにも対応</string>
+    <string name="onboarding_download_title">高速ダウンロード</string>
+    <string name="onboarding_download_body">分割並列、レジューム、複数エンジンと合成</string>
+    <string name="onboarding_storage_title">保存先</string>
+    <string name="onboarding_storage_body">ダウンロード・キャッシュ・DB の保存先を指定</string>
+    <string name="onboarding_notification_title">通知と権限</string>
+    <string name="onboarding_notification_body">通知を許可すると進捗を表示</string>
+    <string name="onboarding_permission_title">ストレージ権限</string>
+    <string name="onboarding_permission_body">必要に応じてフォルダー権限を付与</string>
+    <string name="onboarding_desktop_tray_title">トレイと終了動作</string>
+    <string name="onboarding_desktop_tray_body">トレイに最小化して DL を継続</string>
+    <string name="onboarding_finish_title">準備完了</string>
+    <string name="onboarding_finish_body">設定からいつでも変更できます</string>
+    <string name="onboarding_next">次へ</string>
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_start">使い始める</string>
+</resources>

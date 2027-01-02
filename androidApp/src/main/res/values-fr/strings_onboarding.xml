@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="onboarding_welcome_title">Bienvenue dans YunX</string>
+    <string name="onboarding_welcome_body">Un projet, toutes les fonctions des trois applications</string>
+    <string name="onboarding_parse_title">Analyser les liens de partage</string>
+    <string name="onboarding_parse_body">10 disques, 8 plateformes vidéo et liens directs</string>
+    <string name="onboarding_download_title">Téléchargements rapides</string>
+    <string name="onboarding_download_body">Morceaux parallèles, reprise, moteurs et fusion</string>
+    <string name="onboarding_storage_title">Stockage</string>
+    <string name="onboarding_storage_body">Choisir les dossiers de téléchargement, cache et base</string>
+    <string name="onboarding_notification_title">Notifications</string>
+    <string name="onboarding_notification_body">Autoriser les notifications pour la progression</string>
+    <string name="onboarding_permission_title">Autorisation de stockage</string>
+    <string name="onboarding_permission_body">Accorder si besoin un dossier système</string>
+    <string name="onboarding_desktop_tray_title">Barre d\'état et fermeture</string>
+    <string name="onboarding_desktop_tray_body">Réduire dans la barre d\'état et continuer</string>
+    <string name="onboarding_finish_title">C\'est prêt</string>
+    <string name="onboarding_finish_body">Tous les réglages restent modifiables</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_start">Commencer</string>
+</resources>

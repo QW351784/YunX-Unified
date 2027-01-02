@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-3 资源汇总（分功能文件）
+     Copyright (C) 2026 CYQawa, tidain, YunX contributors
+     5 语言同 key / 同占位符；AI-5 的合并校验需覆盖本组新文件，见 CONTRACT_CHANGES.md -->
+<resources>
+    <string name="app_name">雲析</string>
+    <string name="tile_download">下載磁貼</string>
+    <string name="system_permission_guide">權限引導</string>
+    <string name="system_battery">忽略電池優化</string>
+    <string name="system_all_files">所有文件訪問</string>
+    <string name="system_notifications">通知權限</string>
+    <string name="system_install">安裝未知來源應用</string>
+    <string name="system_saf_dir">下載目錄（SAF）</string>
+    <string name="system_link_open">鏈接打開方式</string>
+    <string name="system_share">系統分享</string>
+    <string name="system_process_text">選中文本</string>
+    <string name="system_float_resolve">懸浮解析</string>
+    <string name="system_media_save">保存到相冊</string>
+    <string name="system_apk_install">安裝 APK</string>
+    <string name="system_icon_variant">應用圖標變體</string>
+    <string name="system_dynamic_color">動態取色</string>
+    <string name="system_crash_test">崩潰測試頁</string>
+</resources>

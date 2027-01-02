@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="diagnostics_title">診断とログ</string>
+    <string name="settings_diagnostic_mode">診断モード</string>
+    <string name="diagnostics_run_log">実行ログ</string>
+    <string name="diagnostics_crash_log">クラッシュログ</string>
+    <string name="diagnostics_export_zip">診断 ZIP を出力</string>
+    <string name="diagnostics_clear">ログを消去</string>
+    <string name="diagnostics_module">モジュール</string>
+    <string name="diagnostics_size">サイズ：%1$s</string>
+    <string name="diagnostics_rate_limited">制限により %1$d 行を破棄</string>
+    <string name="diagnostics_disabled">無効時は一切書き込みません</string>
+</resources>

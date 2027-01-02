@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YunX-Unified (云析) · AGPL-3.0-or-later · AI-5 独占资源 -->
+<resources>
+    <string name="onboarding_welcome_title">Welcome to YunX</string>
+    <string name="onboarding_welcome_body">One project, all features from three apps</string>
+    <string name="onboarding_parse_title">Parse share links</string>
+    <string name="onboarding_parse_body">10 cloud drives, 8 video platforms, or paste direct links</string>
+    <string name="onboarding_download_title">Fast downloads</string>
+    <string name="onboarding_download_body">Chunked concurrency, resume, engines and muxing</string>
+    <string name="onboarding_storage_title">Storage</string>
+    <string name="onboarding_storage_body">Choose download, cache and database directories</string>
+    <string name="onboarding_notification_title">Notifications</string>
+    <string name="onboarding_notification_body">Allow notifications to see download progress</string>
+    <string name="onboarding_permission_title">Storage permission</string>
+    <string name="onboarding_permission_body">Optionally grant a system folder for downloads</string>
+    <string name="onboarding_desktop_tray_title">Tray and close behavior</string>
+    <string name="onboarding_desktop_tray_body">Minimize to tray and keep downloads running</string>
+    <string name="onboarding_finish_title">All set</string>
+    <string name="onboarding_finish_body">All options can be changed later in Settings</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_start">Get started</string>
+</resources>
