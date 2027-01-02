@@ -5,6 +5,9 @@
  */
 package com.yunx.desktop.features.parse
 
+import com.yunx.desktop.DesktopStrings
+import com.yunx.desktop.DesktopStrings.t
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,7 +86,12 @@ private fun credentialKey(platform: String): String = when {
 fun DesktopYunXApp(client: YunXCoreClient) {
     var tab by remember { mutableStateOf(0) }
     var prefill by remember { mutableStateOf("") }
-    val tabs = listOf("解析", "账号", "历史", "收藏")
+    val tabs = listOf(
+        t("desktop_parse_tab_parse", "解析"),
+        t("desktop_parse_tab_account", "账号"),
+        t("desktop_parse_tab_history", "历史"),
+        t("desktop_parse_tab_bookmark", "收藏"),
+    )
     MaterialTheme {
         Column(modifier = Modifier.fillMaxSize()) {
             TabRow(selectedTabIndex = tab) {
@@ -113,10 +121,10 @@ private fun DesktopParsePane(client: YunXCoreClient, initialText: String) {
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("解析链接 / 口令 / 直链", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(t("desktop_parse_title", "解析链接 / 口令 / 直链"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth(), minLines = 2,
-            label = { Text("粘贴网盘分享、视频链接、139/迅雷/星海口令或 http(s) 直链") },
+            label = { Text(t("desktop_parse_hint", "粘贴网盘分享、视频链接、139/迅雷/星海口令或 http(s) 直链")) },
         )
         Button(enabled = !busy && text.isNotBlank(), onClick = {
             scope.launch {
@@ -124,43 +132,43 @@ private fun DesktopParsePane(client: YunXCoreClient, initialText: String) {
                 result = client.resolve(text.trim())
                 busy = false
             }
-        }) { Text(if (busy) "解析中…" else "识别并解析") }
+        }) { Text(if (busy) t("desktop_parse_busy", "解析中…") else t("desktop_parse_action", "识别并解析")) }
 
         when (val r = result) {
             null -> Unit
-            is InputResolution.Failure -> Text("解析失败：${r.message}", color = MaterialTheme.colorScheme.error)
+            is InputResolution.Failure -> Text(DesktopStrings.f("desktop_parse_failed", "解析失败：%1\$s", r.message), color = MaterialTheme.colorScheme.error)
             is InputResolution.Unsupported -> Text(r.message, color = MaterialTheme.colorScheme.error)
             is InputResolution.Direct -> LinkCard(r.link)
             is InputResolution.Video -> {
-                Text("视频：${r.output.title}", fontWeight = FontWeight.Bold)
-                if (r.output.author.isNotBlank()) Text("作者：${r.output.author}")
+                Text(DesktopStrings.f("desktop_parse_video", "视频：%1\$s", r.output.title), fontWeight = FontWeight.Bold)
+                if (r.output.author.isNotBlank()) Text(DesktopStrings.f("desktop_parse_author", "作者：%1\$s", r.output.author))
                 if (r.output.notice.isNotBlank()) Text(r.output.notice)
                 r.output.toDownloadLinks().forEach { LinkCard(it) }
             }
             is InputResolution.CloudShare -> {
-                Text("网盘：${r.platform.key} · ${r.session.title}", fontWeight = FontWeight.Bold)
+                Text(DesktopStrings.f("desktop_parse_cloud", "网盘：%1\$s · %2\$s", r.platform.key, r.session.title), fontWeight = FontWeight.Bold)
                 r.entries.forEach { entry ->
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(if (entry.isDir) "[目录] ${entry.name}" else entry.name)
-                                if (!entry.isDir) Text("大小：${entry.size}", style = MaterialTheme.typography.bodySmall)
+                                Text(if (entry.isDir) DesktopStrings.f("desktop_parse_dir", "[目录] %1\$s", entry.name) else entry.name)
+                                if (!entry.isDir) Text(DesktopStrings.f("desktop_parse_size", "大小：%1\$s", entry.size), style = MaterialTheme.typography.bodySmall)
                             }
                             if (!entry.isDir) TextButton(onClick = {
                                 scope.launch {
                                     download = null; error = null; downloadName = entry.name
                                     client.resolveDownload(r.platform, r.session, entry).fold(
                                         onSuccess = { download = it },
-                                        onFailure = { error = it.message ?: "取直链失败" },
+                                        onFailure = { error = it.message ?: t("desktop_parse_get_link_fail", "取直链失败") },
                                     )
                                 }
-                            }) { Text("取直链") }
+                            }) { Text(t("desktop_parse_get_link", "取直链")) }
                         }
                     }
                 }
-                error?.let { Text("取直链失败：$it", color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(DesktopStrings.f("desktop_parse_get_link_fail", "取直链失败：%1\$s", it), color = MaterialTheme.colorScheme.error) }
                 download?.let {
-                    Text("已取到直链：$downloadName", fontWeight = FontWeight.Bold)
+                    Text(DesktopStrings.f("desktop_parse_got_link", "已取到直链：%1\$s", downloadName), fontWeight = FontWeight.Bold)
                     LinkCard(it.download)
                 }
             }
@@ -173,7 +181,7 @@ private fun LinkCard(link: DirectDownloadLink) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(link.fileName, fontWeight = FontWeight.Bold)
-            Text("平台：${link.platform} · 来源：${link.sourceKind}" +
+            Text(DesktopStrings.f("desktop_parse_link_meta", "平台：%1\$s · 来源：%2\$s", link.platform, link.sourceKind) +
                 (if (link.sizeBytes > 0) " · ${link.sizeBytes} bytes" else ""), style = MaterialTheme.typography.bodySmall)
             SelectionContainer { Text(link.url, style = MaterialTheme.typography.bodySmall) }
         }
@@ -193,17 +201,17 @@ private fun DesktopAccountsPane(client: YunXCoreClient) {
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("账号管理（网页登录容器由 AI-2 的 JCEF 接口提供；当前可粘贴 Cookie/Token）", fontWeight = FontWeight.Bold)
+        Text(t("desktop_account_title", "账号管理（支持粘贴 Cookie/Token；网页登录由内嵌浏览器提供）"), fontWeight = FontWeight.Bold)
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DESKTOP_PLATFORMS.forEach { (v, label) ->
                 FilterChip(selected = platform == v, onClick = { platform = v }, label = { Text(label) })
             }
         }
-        OutlinedTextField(value = nickname, onValueChange = { nickname = it }, label = { Text("备注/昵称（可选）") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = credential, onValueChange = { credential = it }, label = { Text("凭证（${credentialKey(platform)}）") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+        OutlinedTextField(value = nickname, onValueChange = { nickname = it }, label = { Text(t("desktop_account_nickname", "备注/昵称（可选）")) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = credential, onValueChange = { credential = it }, label = { Text(DesktopStrings.f("desktop_account_credential", "凭证（%1\$s）", credentialKey(platform))) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         Button(onClick = {
             val v = credential.trim()
-            if (v.isBlank()) message = "凭证不能为空" else {
+            if (v.isBlank()) message = t("desktop_account_credential_empty", "凭证不能为空") else {
                 val id = if (client.accountStore.get(platform) == null) platform else "$platform:${System.currentTimeMillis() % 100000}"
                 client.accountStore.upsert(
                     AccountRecord(
@@ -212,19 +220,19 @@ private fun DesktopAccountsPane(client: YunXCoreClient) {
                         credentials = mapOf(credentialKey(platform) to v),
                     )
                 )
-                credential = ""; nickname = ""; message = "已保存"; refresh++
+                credential = ""; nickname = ""; message = t("desktop_account_saved", "已保存"); refresh++
             }
-        }) { Text("保存账号") }
+        }) { Text(t("desktop_account_save", "保存账号")) }
         message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         accounts.forEach { acc ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("${acc.platform}${if (acc.isPrimary) " · 主账号" else ""}", fontWeight = FontWeight.Bold)
+                    Text("${acc.platform}${if (acc.isPrimary) " · " + t("desktop_account_primary_badge", "主账号") else ""}", fontWeight = FontWeight.Bold)
                     if (acc.nickname.isNotBlank()) Text(acc.nickname)
-                    Text("凭证字段：${acc.credentials.keys.joinToString().ifBlank { "无" }}", style = MaterialTheme.typography.bodySmall)
+                    Text(DesktopStrings.f("desktop_account_fields", "凭证字段：%1\$s", acc.credentials.keys.joinToString().ifBlank { t("desktop_account_none", "无") }), style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!acc.isPrimary) TextButton(onClick = { client.accountStore.setPrimary(acc.id); refresh++ }) { Text("设为主账号") }
-                        TextButton(onClick = { client.accountStore.remove(acc.id); refresh++ }) { Text("删除") }
+                        if (!acc.isPrimary) TextButton(onClick = { client.accountStore.setPrimary(acc.id); refresh++ }) { Text(t("desktop_account_set_primary", "设为主账号")) }
+                        TextButton(onClick = { client.accountStore.remove(acc.id); refresh++ }) { Text(t("desktop_cloud_delete", "删除")) }
                     }
                 }
             }
@@ -243,21 +251,21 @@ private fun DesktopHistoryPane(client: YunXCoreClient, onReparse: (String) -> Un
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("解析历史（最多 200 条，不保存直链/请求头）", fontWeight = FontWeight.Bold)
-        OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("搜索") }, modifier = Modifier.fillMaxWidth())
+        Text(t("desktop_history_title", "解析历史（最多 200 条，不保存直链/请求头）"), fontWeight = FontWeight.Bold)
+        OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(t("desktop_history_search", "搜索")) }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { refresh++ }) { Text("刷新") }
-            OutlinedButton(onClick = { scope.launch { client.historyRepository.clear(); refresh++ } }) { Text("清空") }
+            OutlinedButton(onClick = { refresh++ }) { Text(t("desktop_refresh", "刷新")) }
+            OutlinedButton(onClick = { scope.launch { client.historyRepository.clear(); refresh++ } }) { Text(t("desktop_history_clear", "清空")) }
         }
         items.forEach { e ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(e.title.ifBlank { "（无标题）" }, fontWeight = FontWeight.Bold)
+                    Text(e.title.ifBlank { t("desktop_history_untitled", "（无标题）") }, fontWeight = FontWeight.Bold)
                     Text("${e.sourceType} · ${e.platform}" + if (e.author.isNotBlank()) " · ${e.author}" else "", style = MaterialTheme.typography.bodySmall)
                     SelectionContainer { Text(e.link, style = MaterialTheme.typography.bodySmall) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { onReparse(e.link) }) { Text("重新解析") }
-                        TextButton(onClick = { scope.launch { client.historyRepository.delete(e.id); refresh++ } }) { Text("删除") }
+                        TextButton(onClick = { onReparse(e.link) }) { Text(t("desktop_history_reparse", "重新解析")) }
+                        TextButton(onClick = { scope.launch { client.historyRepository.delete(e.id); refresh++ } }) { Text(t("desktop_cloud_delete", "删除")) }
                     }
                 }
             }
@@ -279,16 +287,16 @@ private fun DesktopBookmarksPane(client: YunXCoreClient, onReparse: (String) -> 
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("链接收藏", fontWeight = FontWeight.Bold)
+        Text(t("desktop_bookmark_title", "链接收藏"), fontWeight = FontWeight.Bold)
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = category == null, onClick = { category = null }, label = { Text("全部") })
+            FilterChip(selected = category == null, onClick = { category = null }, label = { Text(t("desktop_bookmark_all", "全部")) })
             Bookmark.PRESET_CATEGORIES.forEach { c ->
                 FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c) })
             }
         }
-        OutlinedTextField(value = link, onValueChange = { link = it }, label = { Text("分享链接/口令") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("标题（可选）") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = cat, onValueChange = { cat = it }, label = { Text("分类（可选）") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = link, onValueChange = { link = it }, label = { Text(t("desktop_bookmark_link", "分享链接/口令")) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(t("desktop_bookmark_title_opt", "标题（可选）")) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = cat, onValueChange = { cat = it }, label = { Text(t("desktop_bookmark_category_opt", "分类（可选）")) }, modifier = Modifier.fillMaxWidth())
         Button(onClick = {
             val l = link.trim()
             if (l.isNotBlank()) {
@@ -303,17 +311,17 @@ private fun DesktopBookmarksPane(client: YunXCoreClient, onReparse: (String) -> 
                     link = ""; title = ""; cat = ""; refresh++
                 }
             }
-        }) { Text("添加收藏") }
+        }) { Text(t("desktop_bookmark_add", "添加收藏")) }
         items.forEach { b ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(b.title.ifBlank { "（无标题）" } + if (b.homePinned) " · 首页固定" else "", fontWeight = FontWeight.Bold)
+                    Text(b.title.ifBlank { t("desktop_history_untitled", "（无标题）") } + if (b.homePinned) " · " + t("desktop_bookmark_home_pinned", "首页固定") else "", fontWeight = FontWeight.Bold)
                     Text("${b.category}${if (b.platform.isNotBlank()) " · ${b.platform}" else ""}", style = MaterialTheme.typography.bodySmall)
                     SelectionContainer { Text(b.link, style = MaterialTheme.typography.bodySmall) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { onReparse(b.link) }) { Text("解析") }
-                        TextButton(onClick = { scope.launch { client.bookmarkRepository.toggleHomePin(b.id); refresh++ } }) { Text("切换首页固定") }
-                        TextButton(onClick = { scope.launch { client.bookmarkRepository.delete(b.id); refresh++ } }) { Text("删除") }
+                        TextButton(onClick = { onReparse(b.link) }) { Text(t("desktop_bookmark_parse", "解析")) }
+                        TextButton(onClick = { scope.launch { client.bookmarkRepository.toggleHomePin(b.id); refresh++ } }) { Text(t("desktop_bookmark_toggle_home", "切换首页固定")) }
+                        TextButton(onClick = { scope.launch { client.bookmarkRepository.delete(b.id); refresh++ } }) { Text(t("desktop_cloud_delete", "删除")) }
                     }
                 }
             }

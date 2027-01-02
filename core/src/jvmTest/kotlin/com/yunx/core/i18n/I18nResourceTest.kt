@@ -39,7 +39,7 @@ class I18nResourceTest {
                 assertTrue(file.isFile, "缺少 ${lang.tag}/$name")
             }
         }
-        assertEquals(45, AppLanguage.values().size * StringResourceFiles.SETTINGS_FILES.size)
+        assertEquals(50, AppLanguage.values().size * StringResourceFiles.SETTINGS_FILES.size)
     }
 
     @Test
@@ -48,8 +48,8 @@ class I18nResourceTest {
         val validation = StringResourceMerger.validate(byLanguage)
         assertTrue(validation.ok, validation.summary())
         val merged = StringResourceMerger.merge(byLanguage)
-        assertEquals(169, merged[AppLanguage.ZH_HANS]!!.size)
-        AppLanguage.values().forEach { assertEquals(169, merged[it]!!.size) }
+        assertEquals(384, merged[AppLanguage.ZH_HANS]!!.size)
+        AppLanguage.values().forEach { assertEquals(384, merged[it]!!.size) }
         assertEquals("设置", merged[AppLanguage.ZH_HANS]!!["settings_title"])
         assertEquals("Settings", merged[AppLanguage.EN]!!["settings_title"])
         assertFalse(merged[AppLanguage.ZH_HANT]!!["settings_title"] == "设置")
@@ -97,7 +97,7 @@ class I18nResourceTest {
     @Test
     fun `jvm resource resolver loads all settings keys`() {
         val resolver = JvmStringResourceResolver(root = "${resourcesRoot()}/resources")
-        assertEquals(169, resolver.load(AppLanguage.ZH_HANS).size)
+        assertEquals(384, resolver.load(AppLanguage.ZH_HANS).size)
         assertEquals("Settings", resolver.load(AppLanguage.EN)["settings_title"])
         assertTrue(resolver.validate().ok, resolver.validate().summary())
     }

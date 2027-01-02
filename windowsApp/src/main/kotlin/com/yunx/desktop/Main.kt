@@ -154,6 +154,7 @@ fun main() {
     )
     // AI-5 统一服务装配；把 SettingsStore / DiagnosticLog 绑定到 AI-2 桌面平台接缝
     val yunxServices: YunXServices = DesktopYunXServices.create(desktopAccountStore)
+    DesktopStrings.catalog = yunxServices.strings
     DesktopPlatformBindings.bindAll(
         diagnosticLog = yunxServices.diagnosticLog,
         settingsBackend = object : SettingsBridge.KeyValueBackend {
@@ -162,6 +163,11 @@ fun main() {
         }
     )
     PlatformContext.init()
+    runCatching {
+        DesktopLegacyStartup.run(yunxServices)?.let { report ->
+            PlatformLog.i("YunX-Migrate", "旧 Windows 数据迁移：导入 ${report.totalImported} 个账号，失效 ${report.totalInvalid} 个，schema ${report.schemaFromVersion}→${report.schemaToVersion}")
+        }
+    }
     DesktopPlatformBindings.applyNetworkSettings()
 
     // 全局兜底：任何线程未捕获异常都进统一日志，避免 GUI 进程静默消失
@@ -202,11 +208,13 @@ fun main() {
                     yunxServices.settings.get(key).ifEmpty { default }
             }
         }
-        val cloudVm = remember { DesktopCloudViewModel(cloudRegistry, cloudSettings, { "default" }) }
+        val cloudVm = remember { DesktopCloudViewModel(cloudRegistry, cloudSettings, { "default" }, desktopAccountStore) }
+        var cloudSubTab by remember { mutableStateOf(0) }
+        var cloudUploadPlatform by remember { mutableStateOf(CloudPlatform.QUARK) }
         val uploadDialog = remember {
             object : DesktopFileDialog {
                 override fun pickFiles(allowMultiple: Boolean): List<String> {
-                    val dialog = java.awt.FileDialog((null as Frame?), "选择要上传的文件", java.awt.FileDialog.LOAD)
+                    val dialog = java.awt.FileDialog((null as Frame?), DesktopStrings.t("desktop_upload_pick_title", "选择要上传的文件"), java.awt.FileDialog.LOAD)
                     dialog.isMultipleMode = allowMultiple
                     dialog.isVisible = true
                     return dialog.files?.map { it.absolutePath }.orEmpty()
@@ -309,7 +317,7 @@ fun main() {
                     onRightClick = { x, y ->
                         DarkMode.refresh()
                         val cmd = Win32PopupMenu.show(
-                            items = listOf("显示主窗口" to 1, "-" to 0, "退出" to 2),
+                            items = listOf(DesktopStrings.t("desktop_tray_show", "显示主窗口") to 1, "-" to 0, DesktopStrings.t("desktop_tray_quit", "退出") to 2),
                             x = x,
                             y = y
                         )
@@ -342,7 +350,13 @@ fun main() {
                 Box(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize()) {
                         TabRow(selectedTabIndex = rootTab) {
-                            listOf("解析与账号", "网盘与上传", "下载中心", "设置", "桌面能力").forEachIndexed { index, title ->
+                            listOf(
+                                DesktopStrings.t("desktop_tab_parse", "解析与账号"),
+                                DesktopStrings.t("desktop_tab_cloud", "网盘与上传"),
+                                DesktopStrings.t("desktop_tab_download", "下载中心"),
+                                DesktopStrings.t("desktop_tab_settings", "设置"),
+                                DesktopStrings.t("desktop_tab_desktop", "桌面能力"),
+                            ).forEachIndexed { index, title ->
                                 Tab(
                                     selected = rootTab == index,
                                     onClick = { rootTab = index },
@@ -355,13 +369,33 @@ fun main() {
                                 DesktopYunXApp(coreClient)
                             } else if (rootTab == 1) {
                                 Column(Modifier.fillMaxSize()) {
-                                    CloudDriveScreen(vm = cloudVm)
-                                    UploadScreen(
-                                        registry = cloudRegistry,
-                                        platform = CloudPlatform.QUARK,
-                                        accountId = "default",
-                                        dialog = uploadDialog,
-                                    )
+                                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        listOf(DesktopStrings.t("desktop_sub_cloud", "个人网盘"), DesktopStrings.t("desktop_sub_upload", "上传")).forEachIndexed { index, title ->
+                                            if (index == cloudSubTab) Button(onClick = { cloudSubTab = index }) { Text(title) }
+                                            else OutlinedButton(onClick = { cloudSubTab = index }) { Text(title) }
+                                        }
+                                    }
+                                    if (cloudSubTab == 0) {
+                                        CloudDriveScreen(
+                                            vm = cloudVm,
+                                            modifier = Modifier.weight(1f),
+                                            onUpload = { platform -> cloudUploadPlatform = platform; cloudSubTab = 1 },
+                                            onThumbnail = { url -> url?.let { DesktopActions.openUrl(it) } },
+                                        )
+                                    } else {
+                                        UploadScreen(
+                                            registry = cloudRegistry,
+                                            platform = cloudUploadPlatform,
+                                            accountId = "default",
+                                            dialog = uploadDialog,
+                                            onPlatformChange = { cloudUploadPlatform = it },
+                                            onUploaded = { count ->
+                                                if (cloudUploadPlatform == cloudVm.platform) cloudVm.refresh()
+                                                SnackbarController.show(DesktopStrings.f("desktop_uploaded_count", "已上传 %1\$s 个文件", count), SnackbarKind.Success)
+                                            },
+                                            onMessage = { msg -> SnackbarController.show(msg, SnackbarKind.Warning) },
+                                        )
+                                    }
                                 }
                             } else if (rootTab == 2) {
                                 DownloadScreen(onBack = { rootTab = 0 })
@@ -422,22 +456,22 @@ fun main() {
                         FadeAlertDialog(
                             visible = true,
                             onDismissRequest = { showCloseDialog = false },
-                            title = { Text("关闭云析？") },
-                            text = { Text("可以让应用继续在系统托盘中运行，下载与浏览器接管不受影响。") },
+                            title = { Text(DesktopStrings.t("desktop_close_title", "关闭云析？")) },
+                            text = { Text(DesktopStrings.t("desktop_close_body", "可以让应用继续在系统托盘中运行，下载与浏览器接管不受影响。")) },
                             confirmButton = {
                                 OutlinedButton(onClick = {
                                     showCloseDialog = false
                                     minimizeToTray()
-                                    SnackbarController.show("已最小化到托盘", SnackbarKind.Info)
-                                }) { Text("最小化到托盘") }
+                                    SnackbarController.show(DesktopStrings.t("desktop_tray_minimized", "已最小化到托盘"), SnackbarKind.Info)
+                                }) { Text(DesktopStrings.t("desktop_tray_min", "最小化到托盘")) }
                             },
                             dismissButton = {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = { showCloseDialog = false }) { Text("取消") }
+                                    TextButton(onClick = { showCloseDialog = false }) { Text(DesktopStrings.t("desktop_cancel", "取消")) }
                                     Button(onClick = {
                                         showCloseDialog = false
                                         exitWithFade()
-                                    }) { Text("退出") }
+                                    }) { Text(DesktopStrings.t("desktop_tray_quit", "退出")) }
                                 }
                             }
                         )

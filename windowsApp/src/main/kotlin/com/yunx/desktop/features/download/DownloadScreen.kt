@@ -3,6 +3,9 @@
 // AI-4：Windows 桌面下载页（任务队列 / Gopeed 引擎 / 下载设置 / Tracker / 调试）。
 package com.yunx.desktop.features.download
 
+import com.yunx.desktop.DesktopStrings
+import com.yunx.desktop.DesktopStrings.t
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,9 +62,13 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
 
-private enum class DownloadTab(val label: String) {
-    TASKS("下载任务"), ENGINE("Gopeed 引擎"), SETTINGS("下载设置"), TRACKERS("Tracker / P2P"), DEBUG("下载调试")
+private enum class DownloadTab(val labelKey: String, val fallback: String) {
+    TASKS("desktop_dl_tab_tasks", "下载任务"), ENGINE("desktop_dl_tab_engine", "Gopeed 引擎"),
+    SETTINGS("desktop_dl_tab_settings", "下载设置"), TRACKERS("desktop_dl_tab_trackers", "Tracker / P2P"),
+    DEBUG("desktop_dl_tab_debug", "下载调试")
 }
+
+private fun DownloadTab.label(): String = DesktopStrings.t(labelKey, fallback)
 
 @Composable
 fun DownloadScreen(onBack: () -> Unit) {
@@ -78,15 +85,15 @@ fun DownloadScreen(onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("下载中心", style = MaterialTheme.typography.headlineMedium)
-                        Text("引擎：${DesktopDownloadService.settings().engine} · ${manager.activeSummary()}",
+                        Text(t("desktop_dl_title", "下载中心"), style = MaterialTheme.typography.headlineMedium)
+                        Text(DesktopStrings.f("desktop_dl_engine_line", "引擎：%1\$s · %2\$s", DesktopDownloadService.settings().engine, manager.activeSummary()),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = onBack) { Text("返回首页") }
+                    TextButton(onClick = onBack) { Text(t("desktop_dl_back_home", "返回首页")) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DownloadTab.entries.forEach { t ->
-                        FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t.label) })
+                        FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t.label()) })
                     }
                 }
                 when (tab) {
@@ -112,10 +119,10 @@ private fun TasksTab(
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("粘贴直链 / m3u8 / 磁力 / ed2k / .torrent 路径", style = MaterialTheme.typography.titleSmall)
+            Text(t("desktop_dl_input_hint", "粘贴直链 / m3u8 / 磁力 / ed2k / .torrent 路径"), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = input, onValueChange = onInput, modifier = Modifier.weight(1f),
-                    singleLine = true, placeholder = { Text("https://… 或 magnet:?xt=…") })
+                    singleLine = true, placeholder = { Text(t("desktop_dl_input_placeholder", "https://… 或 magnet:?xt=…")) })
                 Button(onClick = {
                     val text = input.trim()
                     if (text.isEmpty()) return@Button
@@ -130,15 +137,15 @@ private fun TasksTab(
                                 }
                             }
                         }.onSuccess { onInput("") }.onFailure {
-                            SnackbarController.show("入队失败：${it.message}", SnackbarKind.Error)
+                            SnackbarController.show(DesktopStrings.f("desktop_dl_enqueue_failed", "入队失败：%1\$s", it.message.orEmpty()), SnackbarKind.Error)
                         }
                     }
-                }) { Text("开始下载") }
+                }) { Text(t("desktop_dl_start", "开始下载")) }
             }
         }
     }
     if (tasks.isEmpty()) {
-        Text("暂无下载任务", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("desktop_dl_empty_tasks", "暂无下载任务"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     tasks.sortedByDescending { it.createdAt }.forEach { t -> TaskCard(t, scope, manager) }
@@ -156,18 +163,18 @@ private fun TaskCard(t: DownloadTask, scope: kotlinx.coroutines.CoroutineScope, 
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     when (t.status) {
-                        DownloadStatus.RUNNING, DownloadStatus.QUEUED -> TextButton(onClick = { manager.pause(t.id) }) { Text("暂停") }
+                        DownloadStatus.RUNNING, DownloadStatus.QUEUED -> TextButton(onClick = { manager.pause(t.id) }) { Text(t("desktop_dl_pause", "暂停")) }
                         DownloadStatus.PAUSED, DownloadStatus.FAILED, DownloadStatus.CANCELED ->
-                            TextButton(onClick = { manager.resume(t.id) }) { Text("继续") }
+                            TextButton(onClick = { manager.resume(t.id) }) { Text(t("desktop_dl_resume", "继续")) }
                     }
                     if (t.status == DownloadStatus.COMPLETED) {
                         TextButton(onClick = {
                             val path = t.savePath.ifBlank { File(t.saveDir, t.fileName).absolutePath }
                             if (File(path).isDirectory) DesktopActions.openDirectory(path)
                             else DesktopActions.revealFile(path)
-                        }) { Text("打开") }
+                        }) { Text(t("desktop_dl_open", "打开")) }
                     }
-                    TextButton(onClick = { manager.remove(t.id) }) { Text("移除") }
+                    TextButton(onClick = { manager.remove(t.id) }) { Text(t("desktop_dl_remove", "移除")) }
                 }
             }
             if (t.status == DownloadStatus.RUNNING || t.status == DownloadStatus.PAUSED) {
@@ -196,15 +203,15 @@ private fun EngineTab(scope: kotlinx.coroutines.CoroutineScope) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Gopeed 内核（BT / 磁力 / ed2k 分流引擎，不做种）", style = MaterialTheme.typography.titleMedium)
-            Text("当前状态：$state · 内核：${if (GopeedProcessHost.isInstalled()) GopeedProcessHost.exeFile().absolutePath else "未安装"}",
+            Text(t("desktop_dl_gopeed_title", "Gopeed 内核（BT / 磁力 / ed2k 分流引擎，不做种）"), style = MaterialTheme.typography.titleMedium)
+            Text(DesktopStrings.f("desktop_dl_gopeed_state", "当前状态：%1\$s · 内核：%2\$s", state, if (GopeedProcessHost.isInstalled()) GopeedProcessHost.exeFile().absolutePath else t("desktop_dl_gopeed_not_installed", "未安装")),
                 style = MaterialTheme.typography.bodySmall)
             if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = !busy, onClick = {
                     busy = true
                     scope.launch {
-                        message = "正在解析官方最新 Release…"
+                        message = t("desktop_dl_gopeed_resolve", "正在解析官方最新 Release…")
                         runCatching {
                             withContext(Dispatchers.IO) {
                                 val req = Request.Builder().url(GopeedKernelProvisioner.RELEASES_LATEST_URL)
@@ -218,48 +225,48 @@ private fun EngineTab(scope: kotlinx.coroutines.CoroutineScope) {
                                     }
                                 }
                             }
-                        }.onSuccess { DesktopGopeedHost.syncInstalledState(); state = GopeedProcessHost.state.value; message = "内核已安装：${it.absolutePath}" }
-                            .onFailure { message = "安装失败：${it.message}" }
+                        }.onSuccess { DesktopGopeedHost.syncInstalledState(); state = GopeedProcessHost.state.value; message = DesktopStrings.f("desktop_dl_gopeed_installed", "内核已安装：%1\$s", it.absolutePath) }
+                            .onFailure { message = DesktopStrings.f("desktop_dl_install_failed", "安装失败：%1\$s", it.message.orEmpty()) }
                         busy = false
                     }
-                }) { Text(if (busy) "处理中…" else "下载 / 更新官方内核") }
+                }) { Text(if (busy) t("desktop_dl_processing", "处理中…") else t("desktop_dl_gopeed_download", "下载 / 更新官方内核")) }
 
                 OutlinedButton(enabled = !busy && state != GopeedProcessHost.State.RUNNING, onClick = {
                     busy = true
                     scope.launch {
                         runCatching {
                             withContext(Dispatchers.IO) { engine.ensureStarted(downloadDir, DesktopDownloadService.settings()) }
-                        }.onSuccess { state = GopeedProcessHost.state.value; message = "引擎已启动，端口 $it" }
-                            .onFailure { message = "启动失败：${it.message}" }
+                        }.onSuccess { state = GopeedProcessHost.state.value; message = DesktopStrings.f("desktop_dl_gopeed_started", "引擎已启动，端口 %1\$s", it) }
+                            .onFailure { message = DesktopStrings.f("desktop_dl_start_failed", "启动失败：%1\$s", it.message.orEmpty()) }
                         busy = false
                     }
-                }) { Text("启动引擎") }
+                }) { Text(t("desktop_dl_start_engine", "启动引擎")) }
 
                 OutlinedButton(enabled = !busy && state == GopeedProcessHost.State.RUNNING, onClick = {
                     runCatching { engine.stop() }
                     state = GopeedProcessHost.state.value
-                    message = "引擎已停止"
-                }) { Text("停止引擎") }
+                    message = t("desktop_dl_engine_stopped", "引擎已停止")
+                }) { Text(t("desktop_dl_stop_engine", "停止引擎")) }
 
                 OutlinedButton(enabled = !busy, onClick = {
-                    val picked = DesktopActions.pickFile(listOf("Gopeed 内核" to "*.zip;*.exe")) ?: return@OutlinedButton
+                    val picked = DesktopActions.pickFile(listOf(t("desktop_dl_gopeed_filter", "Gopeed 内核") to "*.zip;*.exe")) ?: return@OutlinedButton
                     busy = true
                     scope.launch {
                         runCatching { withContext(Dispatchers.IO) { engine.importLocal(File(picked)) } }
-                            .onSuccess { DesktopGopeedHost.syncInstalledState(); state = GopeedProcessHost.state.value; message = "已导入：${it.absolutePath}" }
-                            .onFailure { message = "导入失败：${it.message}" }
+                            .onSuccess { DesktopGopeedHost.syncInstalledState(); state = GopeedProcessHost.state.value; message = DesktopStrings.f("desktop_dl_imported", "已导入：%1\$s", it.absolutePath) }
+                            .onFailure { message = DesktopStrings.f("desktop_dl_import_failed", "导入失败：%1\$s", it.message.orEmpty()) }
                         busy = false
                     }
-                }) { Text("本地导入 zip/exe") }
+                }) { Text(t("desktop_dl_import_local", "本地导入 zip/exe")) }
 
                 OutlinedButton(enabled = !busy && GopeedProcessHost.isInstalled(), onClick = {
                     runCatching { engine.uninstall() }
                     DesktopGopeedHost.syncInstalledState()
                     state = GopeedProcessHost.state.value
-                    message = "内核算已卸载（保留数据目录）"
-                }) { Text("卸载内核") }
+                    message = t("desktop_dl_uninstalled", "内核算已卸载（保留数据目录）")
+                }) { Text(t("desktop_dl_uninstall", "卸载内核")) }
             }
-            Text("引擎日志：${DesktopGopeedHost.logFile().absolutePath}", style = MaterialTheme.typography.bodySmall,
+            Text(DesktopStrings.f("desktop_dl_engine_log", "引擎日志：%1\$s", DesktopGopeedHost.logFile().absolutePath), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -288,39 +295,39 @@ private fun SettingsTab(scope: kotlinx.coroutines.CoroutineScope) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("下载设置（写入契约键，与 AI-5 设置中心共用）", style = MaterialTheme.typography.titleMedium)
+            Text(t("desktop_dl_settings_title", "下载设置（写入契约键，与设置中心共用）"), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("builtin" to "内置引擎", "gopeed" to "Gopeed 引擎", "baiduP2p" to "百度 P2P").forEach { (v, l) ->
+                listOf("builtin" to t("desktop_dl_engine_builtin", "内置引擎"), "gopeed" to t("desktop_dl_engine_gopeed", "Gopeed 引擎"), "baiduP2p" to t("desktop_dl_engine_baidup2p", "百度 P2P")).forEach { (v, l) ->
                     FilterChip(selected = engine == v, onClick = { engine = v }, label = { Text(l) })
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingField("线程（1..512）", threads, { threads = it }, Modifier.weight(1f))
-                SettingField("并发任务（1..16）", maxConcurrent, { maxConcurrent = it }, Modifier.weight(1f))
-                SettingField("限速 KB/s（0=不限）", speedLimit, { speedLimit = it }, Modifier.weight(1f))
+                SettingField(t("desktop_dl_threads", "线程（1..512）"), threads, { threads = it }, Modifier.weight(1f))
+                SettingField(t("desktop_dl_concurrent", "并发任务（1..16）"), maxConcurrent, { maxConcurrent = it }, Modifier.weight(1f))
+                SettingField(t("desktop_dl_speed_limit", "限速 KB/s（0=不限）"), speedLimit, { speedLimit = it }, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingField("默认保存目录", downloadDir, { downloadDir = it }, Modifier.weight(2f))
-                OutlinedButton(onClick = { DesktopActions.pickDirectory()?.let { downloadDir = it } }) { Text("选择目录") }
+                SettingField(t("desktop_dl_save_dir", "默认保存目录"), downloadDir, { downloadDir = it }, Modifier.weight(2f))
+                OutlinedButton(onClick = { DesktopActions.pickDirectory()?.let { downloadDir = it } }) { Text(t("desktop_dl_choose_dir", "选择目录")) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingField("读缓冲 KB（16..4096）", readBufferKb, { readBufferKb = it }, Modifier.weight(1f))
-                SettingField("代理 host", proxyHost, { proxyHost = it }, Modifier.weight(1f))
-                SettingField("端口", proxyPort, { proxyPort = it }, Modifier.weight(1f))
+                SettingField(t("desktop_dl_read_buffer", "读缓冲 KB（16..4096）"), readBufferKb, { readBufferKb = it }, Modifier.weight(1f))
+                SettingField(t("desktop_dl_proxy_host", "代理 host"), proxyHost, { proxyHost = it }, Modifier.weight(1f))
+                SettingField(t("desktop_dl_port", "端口"), proxyPort, { proxyPort = it }, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("direct" to "直连", "system" to "系统代理", "manual" to "手动代理").forEach { (v, l) ->
+                listOf("direct" to t("desktop_dl_proxy_direct", "直连"), "system" to t("desktop_dl_proxy_system", "系统代理"), "manual" to t("desktop_dl_proxy_manual", "手动代理")).forEach { (v, l) ->
                     FilterChip(selected = proxyMode == v, onClick = { proxyMode = v }, label = { Text(l) })
                 }
             }
-            ToggleRow("多源分片（C2）", multiSource) { multiSource = it }
-            ToggleRow("慢连接抢占（卡住自动换连接）", slowPreempt) { slowPreempt = it }
-            ToggleRow("完成后校验整文件 SHA-256", fullSha) { fullSha = it }
-            ToggleRow("下载调试日志（仅内存，关闭即清空）", debugEnabled) { debugEnabled = it }
-            ToggleRow("完成后打开保存目录", openFolder) { openFolder = it }
-            ToggleRow("Gopeed 启动时自动拉起引擎", gopeedAuto) { gopeedAuto = it }
-            ToggleRow("DHT 开启", dht) { dht = it }
-            SettingField("Gopeed 连接数（1..512）", gopeedConn, { gopeedConn = it }, Modifier.width(260.dp))
+            ToggleRow(t("desktop_dl_toggle_multi", "多源分片（C2）"), multiSource) { multiSource = it }
+            ToggleRow(t("desktop_dl_toggle_slow", "慢连接抢占（卡住自动换连接）"), slowPreempt) { slowPreempt = it }
+            ToggleRow(t("desktop_dl_toggle_sha", "完成后校验整文件 SHA-256"), fullSha) { fullSha = it }
+            ToggleRow(t("desktop_dl_toggle_debug", "下载调试日志（仅内存，关闭即清空）"), debugEnabled) { debugEnabled = it }
+            ToggleRow(t("desktop_dl_toggle_open", "完成后打开保存目录"), openFolder) { openFolder = it }
+            ToggleRow(t("desktop_dl_toggle_auto", "启动时自动拉起 Gopeed 引擎"), gopeedAuto) { gopeedAuto = it }
+            ToggleRow(t("desktop_dl_toggle_dht", "DHT 开启"), dht) { dht = it }
+            SettingField(t("desktop_dl_gopeed_conn", "Gopeed 连接数（1..512）"), gopeedConn, { gopeedConn = it }, Modifier.width(260.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
                     val next = current.copy(
@@ -335,12 +342,12 @@ private fun SettingsTab(scope: kotlinx.coroutines.CoroutineScope) {
                         gopeedConnections = gopeedConn.toIntOrNull()?.coerceIn(1, 512) ?: 16,
                     )
                     DesktopDownloadService.saveSettings(next)
-                    SnackbarController.show("下载设置已保存", SnackbarKind.Success)
-                }) { Text("保存设置") }
+                    SnackbarController.show(t("desktop_dl_settings_saved", "下载设置已保存"), SnackbarKind.Success)
+                }) { Text(t("desktop_dl_save_settings", "保存设置")) }
                 OutlinedButton(onClick = {
                     DesktopDownloadService.saveSettings(DownloadSettings())
-                    SnackbarController.show("已恢复默认设置（重新打开页面生效）", SnackbarKind.Info)
-                }) { Text("恢复默认") }
+                    SnackbarController.show(t("desktop_dl_restored", "已恢复默认设置（重新打开页面生效）"), SnackbarKind.Info)
+                }) { Text(t("desktop_dl_restore_default", "恢复默认")) }
             }
         }
     }
@@ -370,16 +377,16 @@ private fun TrackersTab(scope: kotlinx.coroutines.CoroutineScope) {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("BT Tracker 列表（udp/http/https，最多 ${TrackerList.MAX_TRACKERS} 条）", style = MaterialTheme.typography.titleMedium)
+            Text(DesktopStrings.f("desktop_dl_trackers_title", "BT Tracker 列表（udp/http/https，最多 %1\$s 条）", TrackerList.MAX_TRACKERS), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(newTracker, { newTracker = it }, Modifier.weight(1f), singleLine = true,
                     placeholder = { Text("udp://tracker.example.org:1337/announce") })
                 Button(onClick = {
                     val (next, ok) = TrackerList.add(trackers, newTracker)
-                    if (ok) { persist(next); newTracker = ""; SnackbarController.show("已添加 Tracker", SnackbarKind.Success) }
-                    else SnackbarController.show("Tracker 非法或已存在", SnackbarKind.Error)
-                }) { Text("添加") }
-                OutlinedButton(onClick = { persist(TrackerList.reset()); SnackbarController.show("已恢复默认 Tracker", SnackbarKind.Info) }) { Text("重置默认") }
+                    if (ok) { persist(next); newTracker = ""; SnackbarController.show(t("desktop_dl_tracker_added", "已添加 Tracker"), SnackbarKind.Success) }
+                    else SnackbarController.show(t("desktop_dl_tracker_invalid", "Tracker 非法或已存在"), SnackbarKind.Error)
+                }) { Text(t("desktop_dl_add", "添加")) }
+                OutlinedButton(onClick = { persist(TrackerList.reset()); SnackbarController.show(t("desktop_dl_tracker_reset", "已恢复默认 Tracker"), SnackbarKind.Info) }) { Text(t("desktop_dl_reset_default", "重置默认")) }
             }
             trackers.forEach { t ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -398,8 +405,8 @@ private fun DebugTab(tasks: List<DownloadTask>, scope: kotlinx.coroutines.Corout
     val lines = selected?.let { DownloadDebugLog.entries(it.id) }.orEmpty()
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("下载调试（仅内存缓冲，敏感头/Token/签名已脱敏）", style = MaterialTheme.typography.titleMedium)
-            if (tasks.isEmpty()) { Text("暂无任务"); return@Column }
+            Text(t("desktop_dl_debug_title", "下载调试（仅内存缓冲，敏感头/Token/签名已脱敏）"), style = MaterialTheme.typography.titleMedium)
+            if (tasks.isEmpty()) { Text(t("desktop_dl_no_tasks", "暂无任务")); return@Column }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tasks.take(8).forEach { t ->
                     FilterChip(selected = selected?.id == t.id, onClick = { selectedId = t.id }, label = { Text(t.fileName.take(12)) })
@@ -414,15 +421,15 @@ private fun DebugTab(tasks: List<DownloadTask>, scope: kotlinx.coroutines.Corout
                         }
                         if (file != null) {
                             DesktopActions.openDirectory(file.parentFile.absolutePath)
-                            SnackbarController.show("已导出：${file.name}", SnackbarKind.Success)
-                        } else SnackbarController.show("导出失败", SnackbarKind.Error)
+                            SnackbarController.show(DesktopStrings.f("desktop_dl_exported", "已导出：%1\$s", file.name), SnackbarKind.Success)
+                        } else SnackbarController.show(t("desktop_dl_export_failed", "导出失败"), SnackbarKind.Error)
                     }
-                }) { Text("导出当前任务日志") }
-                OutlinedButton(onClick = { DownloadDebugLog.clear() }) { Text("清空缓冲") }
+                }) { Text(t("desktop_dl_export_log", "导出当前任务日志")) }
+                OutlinedButton(onClick = { DownloadDebugLog.clear() }) { Text(t("desktop_dl_clear_buffer", "清空缓冲")) }
             }
-            Text("仅展示最近 ${DownloadDebugLog.MAX_ENTRIES_PER_TASK} 条；当前 ${lines.size} 条", style = MaterialTheme.typography.bodySmall)
+            Text(DesktopStrings.f("desktop_dl_debug_count", "仅展示最近 %1\$s 条；当前 %2\$s 条", DownloadDebugLog.MAX_ENTRIES_PER_TASK, lines.size), style = MaterialTheme.typography.bodySmall)
             Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (lines.isEmpty()) Text("（无记录：需先在设置页开启「下载调试日志」）", style = MaterialTheme.typography.bodySmall)
+                if (lines.isEmpty()) Text(t("desktop_dl_debug_empty", "（无记录：需先在设置页开启「下载调试日志」）"), style = MaterialTheme.typography.bodySmall)
                 lines.takeLast(200).forEach { line -> Text(line, style = MaterialTheme.typography.bodySmall) }
             }
         }

@@ -19,6 +19,8 @@ import com.yunx.core.storage.KeyValueStorage
 class WindowsLegacyMigration(
     private val storage: KeyValueStorage,
     private val files: FileAccess,
+    private val readerFactory: (String) -> LegacyTableReader = { EmptyLegacyTableReader },
+    private val importer: (LegacyTableReader) -> OriginMigrationReport = { OriginMigrationReport(LegacyOrigin.WINDOWS) },
 ) {
     fun migrate(source: LegacySourceSet): OriginMigrationReport {
         val errors = mutableListOf<String>()
@@ -39,11 +41,40 @@ class WindowsLegacyMigration(
             if (storage.read(key) == null) { storage.write(key, text.trim()); settings++ }
         }
         val portableDb = "${source.databaseDir}/${LegacySources.WINDOWS_PORTABLE_DIR}/${LegacySources.WINDOWS_DB}"
-        val backupFiles = listOf(
+        val dbCandidates = listOf(
             portableDb,
             "${source.databaseDir}/${LegacySources.WINDOWS_DB}",
-            "${source.databaseDir}/${LegacySources.WINDOWS_KEY}",
-        ).count { files.exists(it) }
-        return OriginMigrationReport(LegacyOrigin.WINDOWS, settingsMigrated = settings, backupFiles = backupFiles, errors = errors)
+        ) + source.extraDirs.map { "$it/${LegacySources.WINDOWS_DB}" }
+        var imported = 0
+        var invalid = 0
+        var skipped = 0
+        var backupFiles = 0
+        dbCandidates.filter { files.exists(it) }.forEach { dbPath ->
+            backupFiles++
+            try {
+                val reader = readerFactory(dbPath)
+                try {
+                    val report = importer(reader)
+                    imported += report.imported
+                    invalid += report.invalid
+                    skipped += report.skipped
+                    errors += report.errors
+                } finally {
+                    runCatching { reader.close() }
+                }
+            } catch (t: Throwable) {
+                errors += "旧库读取失败（$dbPath）：${t.message ?: t.toString()}"
+            }
+        }
+        if (files.exists("${source.databaseDir}/${LegacySources.WINDOWS_KEY}")) backupFiles++
+        return OriginMigrationReport(
+            LegacyOrigin.WINDOWS,
+            imported = imported,
+            invalid = invalid,
+            skipped = skipped,
+            settingsMigrated = settings,
+            backupFiles = backupFiles,
+            errors = errors,
+        )
     }
 }

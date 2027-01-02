@@ -12,6 +12,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.yunx.desktop.DesktopStrings
+import com.yunx.desktop.DesktopStrings.t
 import com.yunx.core.upload.UploadProgress
 
 @Composable
@@ -19,7 +21,7 @@ fun UploadProgressDialog(progress: UploadProgress?, onCancel: () -> Unit) {
     if (progress == null) return
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("上传 ${progress.index}/${progress.count}") },
+        title = { Text(DesktopStrings.f("desktop_upload_progress_title", "上传 %1\$s/%2\$s", progress.index, progress.count)) },
         text = {
             Column {
                 Text(progress.name)
@@ -27,6 +29,6 @@ fun UploadProgressDialog(progress: UploadProgress?, onCancel: () -> Unit) {
                 LinearProgressIndicator(progress = { progress.fraction })
             }
         },
-        confirmButton = { TextButton(onCancel) { Text("取消上传") } },
+        confirmButton = { TextButton(onCancel) { Text(t("desktop_upload_cancel", "取消上传")) } },
     )
 }

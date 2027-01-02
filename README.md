@@ -90,3 +90,9 @@ YunX-Unified/
   - `:windowsApp:test` **20/20 通过**，`:windowsApp:compileKotlin` BUILD SUCCESSFUL
   - `:androidApp:compileDebugKotlin` BUILD SUCCESSFUL
 - **仍存边界**：蓝奏云优享版旧版 API 无创建分享方法（能力矩阵标支持，调用会提示「该平台未接入创建分享实现」）；蓝奏云旧版不支持移动文件夹、无配额接口；上述 Provider 已通过编译与注册/提示级单测，尚未用真实账号联网回归（需用户提供登录态）；Windows 安装包/便携包待 GitHub Actions windows-package 作业验证。
+
+## v8 增量（2027-01-02：电脑端收口到 100%）
+- **桌面云盘/上传可用化**：`CloudDriveScreen` 支持 10 平台切换/路径导航/排序/多选/缩略图/动作栏；`CloudFileSheets` 全部改为真实表单（新建、重命名、移动目录选择、删除确认、创建分享按 `SharePolicy` 校验、直链/分享结果复制打开）；`UploadScreen` 增加平台切换与按平台根目录上传；`Main.kt` 网盘页拆为「个人网盘 / 上传」子页签并在上传完成后刷新。
+- **旧 Windows 数据迁移**：`WindowsLegacyMigration` 导入旧 `yunx.db` 账号表；新增 `LegacyFileCredentialCipher`（AES-GCM `yunx:v1:`，支持 loose / 机器指纹 PBKDF2 包裹 / DPAPI 包裹旧 `credential.key`，只读不生成新密钥）、`DesktopLegacyAccountSink`（写入统一 `AccountStore`，失效密文标 `needsRelogin`）、`StorageAnnouncementReadDao`（公告已读持久化）；启动时执行 `DesktopLegacyStartup.run`。
+- **5 语言本地化**：新增 `strings_desktop.xml`（5 语言 × 215 key）与 `DesktopStrings`，覆盖主窗口、云盘/上传、解析/账号/历史/收藏、下载中心；`StringResourceFiles.SETTINGS_FILES` 纳入该文件。
+- **测试与验证**：`:core:jvmTest` 196/196、`:windowsApp:test` 22/22 通过，`:windowsApp:compileKotlin` 与 `:androidApp:compileDebugKotlin` 通过；新增 `LegacyWindowsMigrationTest`（4 项）与 `DesktopPersistentPortsTest`（2 项）。

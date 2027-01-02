@@ -131,7 +131,8 @@ class LegacyMigrationTest {
         )
         val report = m.runOnBoot(sources)
         assertEquals(2, report.origins.size)
-        assertEquals(1, report.totalImported)
+        // Flutter 旧库 1 条 + Windows 旧 yunx.db 1 条（同一 readerFactory fixture）
+        assertEquals(2, report.totalImported)
         val store = ValidatingSettingsStore(storage)
         assertEquals("false", store.get(SettingsKeys.CLOUD_THUMBNAILS))
         assertEquals("2", store.get(SettingsKeys.THEME_MODE))

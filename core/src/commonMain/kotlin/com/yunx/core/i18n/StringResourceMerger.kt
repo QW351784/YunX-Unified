@@ -11,7 +11,7 @@ object StringResourceFiles {
     val SETTINGS_FILES = listOf(
         "strings_settings.xml", "strings_theme.xml", "strings_about.xml",
         "strings_support.xml", "strings_announcements.xml", "strings_onboarding.xml",
-        "strings_diagnostics.xml", "strings_storage.xml", "strings_network.xml",
+        "strings_diagnostics.xml", "strings_storage.xml", "strings_network.xml", "strings_desktop.xml",
     )
 }
 

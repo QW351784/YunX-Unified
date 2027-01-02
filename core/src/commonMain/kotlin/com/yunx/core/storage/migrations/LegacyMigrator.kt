@@ -99,7 +99,7 @@ class LegacyMigrator(
     private val importer: (LegacyTableReader) -> OriginMigrationReport = { reader -> importRows(reader) }
     private val android by lazy { AndroidLegacyMigration(storage, files, readerFactory, importer) }
     private val flutter by lazy { FlutterLegacyMigration(storage, files, readerFactory, importer) }
-    private val windows by lazy { WindowsLegacyMigration(storage, files) }
+    private val windows by lazy { WindowsLegacyMigration(storage, files, readerFactory, importer) }
 
     fun runOnBoot(sources: List<LegacySourceSet>): MigrationReport {
         // ★ 顺序不能颠倒：各来源先把旧偏好导入存储，最后才统一跑 schema 版本迁移，

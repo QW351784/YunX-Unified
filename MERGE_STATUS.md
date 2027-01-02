@@ -40,3 +40,24 @@
   - `:windowsApp:test` **20/20 通过**，`:windowsApp:compileKotlin` BUILD SUCCESSFUL
   - `:androidApp:compileDebugKotlin` BUILD SUCCESSFUL
 - **仍存边界**：蓝奏云优享版旧版 API 无创建分享方法（能力矩阵标支持，调用会提示「该平台未接入创建分享实现」）；蓝奏云旧版不支持移动文件夹、无配额接口；上述 Provider 已通过编译与注册/提示级单测，尚未用真实账号联网回归（需用户提供登录态）；Windows 安装包/便携包待 GitHub Actions windows-package 作业验证。
+
+## v8 增量（2027-01-02：电脑端收口到 100%）
+- **桌面云盘/上传 UI 从骨架补成可用**：
+  - `windowsApp/.../features/cloud/CloudDriveScreen.kt`：10 平台切换（`DriveListPolicy.visible` + 隐藏未登录/自定义顺序）、路径面包屑与返回、配额、排序（目录优先/名称/大小/时间）、多选、缩略图入口、动作栏（新建/重命名/移动/删除/分享/上传/直链/预览）全部接入 `CloudPageModel.actions` 可用性；
+  - `CloudFileSheets.kt`：新建文件夹、重命名、移动目录选择器（防移入自身/子目录）、删除确认、创建分享（标题/有效期档位/提取码规则一律走 `SharePolicy.plan`）、分享结果复制/打开、直链复制/浏览器打开均改为真实表单；
+  - `UploadScreen.kt`：平台切换器（`registry.wiredPlatforms()`）与按平台根目录上传；`Main.kt` 网盘页改为「个人网盘 / 上传」子页签，上传完成自动刷新列表；
+  - 预览：音频/视频走 `PreviewService.fromDirectLink` + `VideoPreviewOverlay`，图片/文本复制直链并调用系统浏览器打开。
+- **旧 Windows 数据迁移补齐**：
+  - `WindowsLegacyMigration` 接入 `readerFactory` + `importer`，读取旧 `yunx.db`（含便携版 `data/yunx.db`）账号表；
+  - 新增 `LegacyFileCredentialCipher`（AES-256-GCM `yunx:v1:` + 裸 key / `yunx:key:mk:v1:` PBKDF2 机器包裹 / `yunx:key:dpapi:v1:` DPAPI 解包），只读旧 `credential.key`，不生成新密钥；
+  - 新增 `DesktopLegacyAccountSink`（写入统一 `AccountStore`，失效密文标 `needsRelogin`）与 `StorageAnnouncementReadDao`（公告已读持久化到设置存储）；
+  - `Main.kt` 启动时在 `PlatformContext.init()` 后执行 `DesktopLegacyStartup.run`，`JvmLegacyTableReader` 作为 SQLite 只读读取器。
+- **5 语言本地化扩展**：
+  - 新增 `resources/values*/strings_desktop.xml`（215 个 key × 5 语言 = 1075 条），覆盖主窗口页签/托盘/关闭确认、云盘与文件动作面板、上传、解析/账号/历史/收藏、下载中心（任务/Gopeed/设置/Tracker/调试）；
+  - 新增 `DesktopStrings`（命中资源按当前语言显示、缺失回退中文），`Main.kt` 启动时绑定 `yunxServices.strings`；`StringResourceFiles.SETTINGS_FILES` 纳入 `strings_desktop.xml`。
+- **测试**：新增 `core/src/jvmTest/.../storage/LegacyWindowsMigrationTest.kt`（4 项：loose 密钥加解密与 AAD、机器包裹密钥解包、两次启动迁移校验、坏库容错）与 `windowsApp/src/test/.../DesktopPersistentPortsTest.kt`（2 项：公告已读持久化、旧账号主/副 ID 映射）；更新 `I18nResourceTest`、`JvmPlatformTest`、`LegacyMigrationTest` 资源/导入计数断言。
+- **验证（2027-01-02，Linux 云主机 JDK 17 / Gradle 9.0.0 / Android SDK 36）**：
+  - `:core:jvmTest` **196/196 通过**
+  - `:windowsApp:test` **22/22 通过**
+  - `:windowsApp:compileKotlin`、`:androidApp:compileDebugKotlin` BUILD SUCCESSFUL
+- **口径说明**：代码层与自动化验证层已收口；真实账号联网回归（需用户提供登录态）与 Windows 实机 GUI 验收仍依赖外部环境，不计入代码完成度。

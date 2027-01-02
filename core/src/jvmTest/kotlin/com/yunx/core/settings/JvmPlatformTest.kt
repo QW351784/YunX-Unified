@@ -117,7 +117,7 @@ class JvmPlatformTest {
         assertNotNull(services.diagnosticLog)
         assertFalse(services.diagnostics.isEnabled())
         assertEquals("设置", services.strings["settings_title"])
-        assertEquals(169, services.strings.size())
+        assertEquals(384, services.strings.size())
         assertEquals("1", services.announcements.checkOnStartup()?.id)
         assertNotNull(services.announcements.cachedDetail("1") ?: services.announcements.detail("1"))
         assertTrue(services.pageModel.items(SettingsRoute.DOWNLOAD).isNotEmpty())
